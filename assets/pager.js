@@ -34,6 +34,31 @@
   if (zoomModus) {
     box.classList.add("zoom-modus");
     slides.forEach(function (s) { s.classList.add("text-aus"); });
+    // alle Bilder sofort laden – sonst erscheint ein Bild erst mitten im Wechsel
+    box.querySelectorAll("img").forEach(function (img) { img.loading = "eager"; });
+  }
+
+  // <div id="slides" data-gleiche-hoehe>: alle Textfelder so hoch wie das höchste,
+  // damit die Bildfläche bei jedem Schritt gleich groß ist (ruhiger Wechsel, wenn alle
+  // Schritte denselben Screenshot zeigen)
+  function hoehenAngleichen() {
+    if (!box.hasAttribute("data-gleiche-hoehe")) return;
+    var texte = Array.prototype.slice.call(box.querySelectorAll(".slide-text"));
+    texte.forEach(function (t) { t.style.minHeight = ""; });
+    var max = 0;
+    texte.forEach(function (t) { max = Math.max(max, t.offsetHeight); });
+    texte.forEach(function (t) { t.style.minHeight = max + "px"; });
+    window.dispatchEvent(new Event("resize")); // focus-img.js rechnet die Bildlage neu
+  }
+  if (box.hasAttribute("data-gleiche-hoehe")) {
+    hoehenAngleichen();
+    var hoehePlan = 0;
+    window.addEventListener("resize", function (e) {
+      if (!e.isTrusted) return;
+      clearTimeout(hoehePlan);
+      hoehePlan = setTimeout(hoehenAngleichen, 120);
+    });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(hoehenAngleichen);
   }
 
   // Punkte
@@ -68,8 +93,31 @@
   // ---------- Zoom-Wechsel ----------
   var lauf = 0; // jeder neue Wechsel bricht die geplanten Schritte des vorigen ab
 
+  // Das neue Bild blendet über dem alten ein; das alte bleibt so lange voll sichtbar
+  // darunter liegen ("geht"), damit nichts durchscheint
+  var gehtTimer = 0;
   function sichtbar(i) {
-    slides.forEach(function (s, k) { s.classList.toggle("active", k === i); });
+    clearTimeout(gehtTimer);
+    slides.forEach(function (s, k) {
+      if (k === i) { s.classList.remove("geht"); return; }
+      if (s.classList.contains("active")) s.classList.add("geht");
+      else s.classList.remove("geht");
+      s.classList.remove("active");
+    });
+    slides[i].classList.add("active");
+    gehtTimer = setTimeout(function () {
+      slides.forEach(function (s) { s.classList.remove("geht"); });
+    }, BLENDE_MS + 60);
+  }
+
+  // Bild vor dem Überblenden fertig dekodieren (höchstens 600 ms warten)
+  function bildBereit(slide, weiter) {
+    var img = slide.querySelector("img[data-focus]");
+    if (!img || !img.decode) return weiter();
+    var fertig = false;
+    function los() { if (!fertig) { fertig = true; weiter(); } }
+    setTimeout(los, 600);
+    img.decode().then(los, los);
   }
 
   // Klassen am Schritt: "text-aus" blendet den Beschreibungstext aus,
@@ -99,11 +147,13 @@
     slides[i].classList.remove("bereit");
     F.setze(slides[i], "uebersicht", false);        //    (neues Bild wartet in der Übersicht)
     setTimeout(function () {
-      if (t !== lauf) return;
-      sichtbar(i);                                  // 2. Bild überblenden
-      setTimeout(function () {
-        if (t === lauf) hineinzoomen(i, t);         // 3. hineinzoomen, Text blendet ein
-      }, BLENDE_MS);
+      bildBereit(slides[i], function () {
+        if (t !== lauf) return;
+        sichtbar(i);                                // 2. Bild überblenden
+        setTimeout(function () {
+          if (t === lauf) hineinzoomen(i, t);       // 3. hineinzoomen, Text blendet ein
+        }, BLENDE_MS);
+      });
     }, mussRaus ? ZOOM_MS : 0);
   }
 

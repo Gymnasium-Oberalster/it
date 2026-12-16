@@ -720,9 +720,17 @@ a.tile:focus-visible {
   transition: opacity 0.28s ease, visibility 0s linear 0.28s;
 }
 .slides.zoom-modus > .slide.active {
+  z-index: 2;
   opacity: 1;
   visibility: visible;
   transition: opacity 0.28s ease, visibility 0s;
+}
+/* der verlassene Schritt bleibt beim Überblenden voll sichtbar darunter liegen */
+.slides.zoom-modus > .slide.geht {
+  z-index: 1;
+  opacity: 1;
+  visibility: visible;
+  transition: none;
 }
 /* Beschreibungstext: blendet beim Herauszoomen aus und beim Hineinzoomen weich ein */
 .slides.zoom-modus .slide-text > * {
