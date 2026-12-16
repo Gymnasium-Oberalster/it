@@ -95,6 +95,17 @@
       );
     },
 
+    /* Tabelle mit Download-Pfeil – Fehlzeiten exportieren */
+    export: function () {
+      return svg(
+        '<rect x="16" y="20" width="70" height="80" rx="9" fill="#fff" ' + S + "/>" +
+        '<path d="M16 40h70M16 60h70M16 80h70M40 20v80" stroke="#cbd5e1" stroke-width="3"/>' +
+        '<path d="M16 29a9 9 0 0 1 9-9h52a9 9 0 0 1 9 9v11H16z" fill="#16a34a" ' + S + "/>" +
+        '<circle cx="86" cy="84" r="19" fill="#22c55e" ' + S + "/>" +
+        '<path d="M86 73v20M78 86l8 8 8-8" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>'
+      );
+    },
+
     /* Akku mit Blitz – Richtig laden */
     charge: function () {
       return svg(

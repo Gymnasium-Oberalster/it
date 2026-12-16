@@ -14,7 +14,9 @@
   var dotsBox = document.getElementById("pager-dots");
   var root = document.body.getAttribute("data-root") || "";
   var koffer = window.GOA_KOFFER;
-  var fertigHref = root + (koffer && koffer.seite ? koffer.seite : "");
+  // Ziel und Beschriftung des letzten Knopfs: <div id="slides" data-done-href="…" data-done-label="…">
+  var fertigHref = box.getAttribute("data-done-href") || root + (koffer && koffer.seite ? koffer.seite : "");
+  var fertigLabel = box.getAttribute("data-done-label") || "Fertig";
   var index = 0;
 
   // Punkte
@@ -46,7 +48,7 @@
     var letzter = i === slides.length - 1;
     prev.disabled = i === 0;
     // eigene Beschriftung je Schritt möglich: <section class="slide" data-next-label="…">
-    nextLabel.textContent = letzter ? "Fertig" : slides[i].getAttribute("data-next-label") || "Weiter";
+    nextLabel.textContent = letzter ? fertigLabel : slides[i].getAttribute("data-next-label") || "Weiter";
     next.setAttribute("href", letzter ? fertigHref || root : "#" + slides[i + 1].id);
     next.classList.toggle("done", letzter);
     dots.forEach(function (d, k) {

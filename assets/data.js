@@ -83,6 +83,12 @@ window.PORTAL = {
       href: "anleitungen/an-und-abmelden.html",
       perKoffer: true   // bekommt auf Koffer-Seiten ?koffer=… angehängt
     },
+    "anleitung-fehlzeiten": {
+      title: "Fehlzeiten exportieren",
+      icon: "export",
+      tone: "green",
+      href: "anleitungen/fehlzeiten-exportieren.html"
+    },
     "anleitung-laden": {
       title: "Richtig laden",
       icon: "charge",
@@ -97,7 +103,8 @@ window.PORTAL = {
       sections: [
         { title: "Geräte", tiles: ["koffer-1"] },
         { title: "Hilfe & Service", tiles: ["self-help", "stoerung", "fernsteuern"] },
-        { title: "Anleitungen", tiles: ["anleitung-anmelden", "anleitung-laden"] }
+        { title: "Anleitungen", tiles: ["anleitung-anmelden", "anleitung-laden"] },
+        { title: "IServ", tiles: ["anleitung-fehlzeiten"] }
       ]
     },
 
