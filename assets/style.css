@@ -675,15 +675,17 @@ a.tile:focus-visible {
   max-width: none;
 }
 
-/* Screenshot-Schritte: Ausschnitt ganz sichtbar, Fläche im IServ-Grau */
-.slide-media.shot { background: #f2f2f2; }
+/* Screenshot-Schritte: Bild füllt die Fläche randlos; assets/focus-img.js zoomt auf den
+   markierten Bereich (data-focus). Ohne Skript: object-fit cover. */
+.slide-media.shot { background: #f2f2f2; overflow: hidden; }
 .slide-media.shot img {
   position: absolute;
-  inset: 0;
+  left: 0;
+  top: 0;
   width: 100%;
   height: 100%;
   max-width: none;
-  object-fit: contain;
+  object-fit: cover;
 }
 .media-notes.top { bottom: auto; top: 10px; }
 

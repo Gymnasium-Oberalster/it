@@ -3,3 +3,6 @@
 # lokale Tools / System
 .claude/
 .DS_Store
+
+# Roh-Screenshots (können Namen enthalten)
+assets/img/anleitungen/steuern_roh/
