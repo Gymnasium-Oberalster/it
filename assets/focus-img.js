@@ -6,6 +6,8 @@
  *                der Rahmen bleibt trotzdem gefüllt.
  *   "uebersicht" Der ganze Screenshot, mittig (Ränder in der Hintergrundfarbe) –
  *                zur Orientierung, wo auf der Seite man ist.
+ *   "bereich"    Ein frei gewählter Ausschnitt (data-bereich), z. B. alter und neuer Fokus
+ *                zusammen – so wird beim Wechsel nur so weit wie nötig herausgezoomt.
  * Das Blätter-Skript (pager.js) wechselt über window.GOA_FOCUS zwischen beiden: Das
  * verlassene Bild zoomt heraus, das neue zoomt hinein, sobald es angekommen ist.
  * Ohne Blätter-Seite steht jedes Bild gleich im Fokus. Ohne JavaScript greift
@@ -22,7 +24,9 @@
     var W = rahmen.clientWidth, H = rahmen.clientHeight;
     var iw = img.naturalWidth, ih = img.naturalHeight;
     if (!W || !H || !iw || !ih) return null;
-    var f = img.getAttribute("data-focus").split(/\s+/).map(Number);
+    // "bereich": frei gewählter Ausschnitt (data-bereich), sonst der Fokus des Bildes
+    var quelle = zustand === "bereich" && img.getAttribute("data-bereich") ? "data-bereich" : "data-focus";
+    var f = img.getAttribute(quelle).split(/\s+/).map(Number);
     var fx = f[0], fy = f[1], fw = f[2], fh = f[3];
 
     if (zustand === "uebersicht") {
@@ -70,13 +74,28 @@
     });
   });
 
-  // Schnittstelle für pager.js: alle Fokus-Bilder in einem Schritt umschalten
+  // Schnittstelle für pager.js
   window.GOA_FOCUS = {
+    // Fokus eines Schritts als [x, y, b, h] (oder null)
+    fokusVon: function (bereich) {
+      var img = bereich.querySelector("img[data-focus]");
+      return img ? img.getAttribute("data-focus").split(/\s+/).map(Number) : null;
+    },
+    // Bilder eines Schritts auf einen Ausschnitt [x, y, b, h] zoomen
+    bereich: function (bereich, box, animiert) {
+      var imgs = bereich.querySelectorAll("img[data-focus]");
+      for (var i = 0; i < imgs.length; i++) {
+        imgs[i].setAttribute("data-bereich", box.map(Math.round).join(" "));
+        if (imgs[i].naturalWidth) zeige(imgs[i], "bereich", animiert);
+        else imgs[i].setAttribute("data-zustand", "bereich");
+      }
+    },
+    // alle Fokus-Bilder eines Schritts umschalten
     setze: function (bereich, zustand, animiert) {
       var imgs = bereich.querySelectorAll("img[data-focus]");
       for (var i = 0; i < imgs.length; i++) {
         var img = imgs[i];
-        if (img.getAttribute("data-zustand") === zustand) continue;
+        if (img.getAttribute("data-zustand") === zustand && zustand !== "bereich") continue;
         if (img.naturalWidth) zeige(img, zustand, animiert);
         else img.setAttribute("data-zustand", zustand);
       }

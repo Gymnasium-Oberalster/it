@@ -139,13 +139,29 @@
       return;
     }
     var altBild = slides[alt].querySelector("img[data-focus]");
-    var mussRaus = altBild && altBild.getAttribute("data-zustand") !== "uebersicht";
+    var neuBild = slides[i].querySelector("img[data-focus]");
     slides.forEach(function (s, k) { if (k !== i) s.classList.remove("bereit"); });
     slides[alt].classList.add("text-aus");          // 1. Text und Hinweise blenden aus,
-    F.setze(slides[alt], "uebersicht", true);       //    das Bild zoomt heraus
-    slides[i].classList.add("text-aus");
+    slides[i].classList.add("text-aus");            //    das Bild zoomt heraus …
     slides[i].classList.remove("bereit");
-    F.setze(slides[i], "uebersicht", false);        //    (neues Bild wartet in der Übersicht)
+    var mussRaus;
+    var basis = altBild && neuBild && altBild.getAttribute("data-basis");
+    if (basis && basis === neuBild.getAttribute("data-basis")) {
+      // … bei gleichem Screenshot nur so weit, dass alter und neuer Fokus zusammen passen
+      var a = F.fokusVon(slides[alt]), b = F.fokusVon(slides[i]);
+      var x0 = Math.min(a[0], b[0]), y0 = Math.min(a[1], b[1]);
+      var x1 = Math.max(a[0] + a[2], b[0] + b[2]), y1 = Math.max(a[1] + a[3], b[1] + b[3]);
+      var rand = 0.06 * Math.max(x1 - x0, y1 - y0);
+      var box = [x0 - rand, y0 - rand, x1 - x0 + 2 * rand, y1 - y0 + 2 * rand];
+      F.bereich(slides[alt], box, true);
+      F.bereich(slides[i], box, false);
+      mussRaus = true;
+    } else {
+      // … sonst auf den ganzen Screenshot
+      mussRaus = altBild && altBild.getAttribute("data-zustand") !== "uebersicht";
+      F.setze(slides[alt], "uebersicht", true);
+      F.setze(slides[i], "uebersicht", false);      //    (neues Bild wartet in der Übersicht)
+    }
     setTimeout(function () {
       bildBereit(slides[i], function () {
         if (t !== lauf) return;
