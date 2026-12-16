@@ -31,7 +31,10 @@
   var BLENDE_MS = ruhig ? 0 : 280;
   var index = 0;
 
-  if (zoomModus) box.classList.add("zoom-modus");
+  if (zoomModus) {
+    box.classList.add("zoom-modus");
+    slides.forEach(function (s) { s.classList.add("text-aus"); });
+  }
 
   // Punkte
   var dots = slides.map(function (s, i) {
@@ -69,24 +72,37 @@
     slides.forEach(function (s, k) { s.classList.toggle("active", k === i); });
   }
 
+  // Klassen am Schritt: "text-aus" blendet den Beschreibungstext aus,
+  // "bereit" zeigt die Hinweisboxen (erst, wenn der Zoom angekommen ist)
+  function hineinzoomen(i, t) {
+    var F = window.GOA_FOCUS;
+    slides[i].classList.remove("text-aus");          // Text blendet während des Zooms ein
+    F.setze(slides[i], "fokus", true);
+    setTimeout(function () { if (t === lauf) slides[i].classList.add("bereit"); }, ZOOM_MS * 0.7);
+  }
+
   function zoomWechsel(i, sofort) {
     var alt = index, t = ++lauf;
     setze(i);
     var F = window.GOA_FOCUS;
     if (sofort || alt === i) {
       sichtbar(i);
-      setTimeout(function () { if (t === lauf) F.setze(slides[i], "fokus", true); }, sofort ? 350 : 0);
+      setTimeout(function () { if (t === lauf) hineinzoomen(i, t); }, sofort ? 350 : 0);
       return;
     }
     var altBild = slides[alt].querySelector("img[data-focus]");
     var mussRaus = altBild && altBild.getAttribute("data-zustand") !== "uebersicht";
-    F.setze(slides[alt], "uebersicht", true);       // 1. herauszoomen
+    slides.forEach(function (s, k) { if (k !== i) s.classList.remove("bereit"); });
+    slides[alt].classList.add("text-aus");          // 1. Text und Hinweise blenden aus,
+    F.setze(slides[alt], "uebersicht", true);       //    das Bild zoomt heraus
+    slides[i].classList.add("text-aus");
+    slides[i].classList.remove("bereit");
     F.setze(slides[i], "uebersicht", false);        //    (neues Bild wartet in der Übersicht)
     setTimeout(function () {
       if (t !== lauf) return;
-      sichtbar(i);                                  // 2. überblenden
+      sichtbar(i);                                  // 2. Bild überblenden
       setTimeout(function () {
-        if (t === lauf) F.setze(slides[i], "fokus", true); // 3. hineinzoomen
+        if (t === lauf) hineinzoomen(i, t);         // 3. hineinzoomen, Text blendet ein
       }, BLENDE_MS);
     }, mussRaus ? ZOOM_MS : 0);
   }
