@@ -698,3 +698,28 @@ a.tile:focus-visible {
   .pager-dot::before { width: 6px; height: 6px; }
   .pager-dot.active::before { width: 12px; }
 }
+
+/* Zoom-Wechsel (pager.js, data-zoom-wechsel): Schritte liegen übereinander und werden
+   überblendet statt seitlich geblättert */
+.slides.zoom-modus {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+  scroll-snap-type: none;
+  touch-action: pan-y;
+}
+.slides.zoom-modus > .slide {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.28s ease, visibility 0s linear 0.28s;
+}
+.slides.zoom-modus > .slide.active {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.28s ease, visibility 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .slides.zoom-modus > .slide, .slides.zoom-modus > .slide.active { transition: none; }
+}

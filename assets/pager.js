@@ -1,8 +1,17 @@
 /*
  * IT-Portal GOA – Blättern durch Anleitungsschritte.
  * Erwartet: #slides mit .slide-Abschnitten (id="schritt-N"), #pager-prev, #pager-next, #pager-dots.
- * Wischen funktioniert über Scroll-Snap; die Knöpfe, Punkte und Pfeiltasten springen gezielt.
  * Die Adresse merkt sich den Schritt (#schritt-2), so lässt sich ein Schritt direkt verlinken.
+ *
+ * Zwei Arten des Wechsels:
+ *   Blättern (Standard)  Die Schritte liegen nebeneinander; Wischen über Scroll-Snap.
+ *   Zoom-Wechsel         <div id="slides" data-zoom-wechsel> – für Screenshot-Anleitungen
+ *                        mit focus-img.js. Die Schritte liegen übereinander, das Bild bewegt
+ *                        sich nicht seitlich: herauszoomen → in der Übersicht überblenden →
+ *                        auf den neuen Fokus hineinzoomen. Wischen löst denselben Wechsel aus.
+ *
+ * Optional: data-done-href / data-done-label am #slides für Ziel und Text des letzten Knopfs,
+ * data-next-label an einer .slide für einen eigenen Text des Weiter-Knopfs.
  */
 (function () {
   var box = document.getElementById("slides");
@@ -14,10 +23,15 @@
   var dotsBox = document.getElementById("pager-dots");
   var root = document.body.getAttribute("data-root") || "";
   var koffer = window.GOA_KOFFER;
-  // Ziel und Beschriftung des letzten Knopfs: <div id="slides" data-done-href="…" data-done-label="…">
   var fertigHref = box.getAttribute("data-done-href") || root + (koffer && koffer.seite ? koffer.seite : "");
   var fertigLabel = box.getAttribute("data-done-label") || "Fertig";
+  var zoomModus = box.hasAttribute("data-zoom-wechsel") && !!window.GOA_FOCUS;
+  var ruhig = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var ZOOM_MS = ruhig ? 0 : 600;  // muss zur Übergangszeit in focus-img.js passen
+  var BLENDE_MS = ruhig ? 0 : 280;
   var index = 0;
+
+  if (zoomModus) box.classList.add("zoom-modus");
 
   // Punkte
   var dots = slides.map(function (s, i) {
@@ -30,24 +44,11 @@
     return b;
   });
 
-  // Während eines gezielten Sprungs (Knopf, Punkt, Taste) melden die Zwischenstände der
-  // Scroll-Animation alte Schritte – die werden ignoriert, bis das Ziel erreicht ist.
-  var ziel = null, zielTimer = 0;
-
-  function gehe(i, sofort) {
-    i = Math.max(0, Math.min(slides.length - 1, i));
-    ziel = i;
-    clearTimeout(zielTimer);
-    zielTimer = setTimeout(function () { ziel = null; }, 900);
-    box.scrollTo({ left: i * box.clientWidth, behavior: sofort ? "auto" : "smooth" });
-    setze(i);
-  }
-
+  // Knöpfe, Punkte, Adresse – sofort, damit die Bedienung ohne Verzögerung reagiert
   function setze(i) {
     index = i;
     var letzter = i === slides.length - 1;
     prev.disabled = i === 0;
-    // eigene Beschriftung je Schritt möglich: <section class="slide" data-next-label="…">
     nextLabel.textContent = letzter ? fertigLabel : slides[i].getAttribute("data-next-label") || "Weiter";
     next.setAttribute("href", letzter ? fertigHref || root : "#" + slides[i + 1].id);
     next.classList.toggle("done", letzter);
@@ -61,26 +62,90 @@
     }
   }
 
+  // ---------- Zoom-Wechsel ----------
+  var lauf = 0; // jeder neue Wechsel bricht die geplanten Schritte des vorigen ab
+
+  function sichtbar(i) {
+    slides.forEach(function (s, k) { s.classList.toggle("active", k === i); });
+  }
+
+  function zoomWechsel(i, sofort) {
+    var alt = index, t = ++lauf;
+    setze(i);
+    var F = window.GOA_FOCUS;
+    if (sofort || alt === i) {
+      sichtbar(i);
+      setTimeout(function () { if (t === lauf) F.setze(slides[i], "fokus", true); }, sofort ? 350 : 0);
+      return;
+    }
+    var altBild = slides[alt].querySelector("img[data-focus]");
+    var mussRaus = altBild && altBild.getAttribute("data-zustand") !== "uebersicht";
+    F.setze(slides[alt], "uebersicht", true);       // 1. herauszoomen
+    F.setze(slides[i], "uebersicht", false);        //    (neues Bild wartet in der Übersicht)
+    setTimeout(function () {
+      if (t !== lauf) return;
+      sichtbar(i);                                  // 2. überblenden
+      setTimeout(function () {
+        if (t === lauf) F.setze(slides[i], "fokus", true); // 3. hineinzoomen
+      }, BLENDE_MS);
+    }, mussRaus ? ZOOM_MS : 0);
+  }
+
+  // Wischen ohne Scrollen: waagerechte Geste genügt
+  if (zoomModus) {
+    var x0 = null, y0 = null;
+    box.addEventListener("touchstart", function (e) {
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY;
+    }, { passive: true });
+    box.addEventListener("touchend", function (e) {
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+      x0 = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) gehe(index + (dx < 0 ? 1 : -1));
+    }, { passive: true });
+  }
+
+  // ---------- Blättern ----------
+  // Während eines gezielten Sprungs (Knopf, Punkt, Taste) melden die Zwischenstände der
+  // Scroll-Animation alte Schritte – die werden ignoriert, bis das Ziel erreicht ist.
+  var ziel = null, zielTimer = 0;
+
+  function blaettern(i, sofort) {
+    ziel = i;
+    clearTimeout(zielTimer);
+    zielTimer = setTimeout(function () { ziel = null; }, 900);
+    box.scrollTo({ left: i * box.clientWidth, behavior: sofort ? "auto" : "smooth" });
+    setze(i);
+  }
+
+  if (!zoomModus) {
+    var plan = 0;
+    box.addEventListener("scroll", function () {
+      cancelAnimationFrame(plan);
+      plan = requestAnimationFrame(function () {
+        var i = Math.round(box.scrollLeft / box.clientWidth);
+        if (ziel !== null) {
+          if (i === ziel) { ziel = null; clearTimeout(zielTimer); }
+          return;
+        }
+        if (i !== index) setze(i);
+      });
+    }, { passive: true });
+    // eigenes Wischen hat Vorrang vor einem laufenden Sprung
+    box.addEventListener("touchstart", function () { ziel = null; }, { passive: true });
+  }
+
+  // ---------- gemeinsam ----------
+  function gehe(i, sofort) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    if (zoomModus) zoomWechsel(i, sofort);
+    else blaettern(i, sofort);
+  }
+
   prev.addEventListener("click", function () { gehe(index - 1); });
   next.addEventListener("click", function (e) {
     if (index < slides.length - 1) { e.preventDefault(); gehe(index + 1); }
   });
-
-  // Wischen: Schritt aus der Scrollposition ableiten
-  var plan = 0;
-  box.addEventListener("scroll", function () {
-    cancelAnimationFrame(plan);
-    plan = requestAnimationFrame(function () {
-      var i = Math.round(box.scrollLeft / box.clientWidth);
-      if (ziel !== null) {
-        if (i === ziel) { ziel = null; clearTimeout(zielTimer); }
-        return;
-      }
-      if (i !== index) setze(i);
-    });
-  }, { passive: true });
-  // eigenes Wischen hat Vorrang vor einem laufenden Sprung
-  box.addEventListener("touchstart", function () { ziel = null; }, { passive: true });
 
   document.addEventListener("keydown", function (e) {
     if (e.key === "ArrowRight") gehe(index + 1);
@@ -88,7 +153,7 @@
   });
 
   // nach Drehen / Größenänderung auf dem aktuellen Schritt bleiben
-  window.addEventListener("resize", function () { gehe(index, true); });
+  window.addEventListener("resize", function () { if (!zoomModus) gehe(index, true); });
 
   // Start: Schritt aus der Adresse
   var start = slides.findIndex(function (s) { return "#" + s.id === location.hash; });
