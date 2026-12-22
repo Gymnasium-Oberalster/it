@@ -61,7 +61,8 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(hoehenAngleichen);
   }
 
-  // Punkte
+  // Punkte (bei vielen Schritten schmaler, damit die Leiste auf kleine iPhones passt)
+  if (slides.length > 8) dotsBox.classList.add("viele");
   var dots = slides.map(function (s, i) {
     var b = document.createElement("button");
     b.type = "button";
@@ -129,6 +130,26 @@
     setTimeout(function () { if (t === lauf) slides[i].classList.add("bereit"); }, ZOOM_MS * 0.7);
   }
 
+  // Gleicher Screenshot oder gleiche Oberfläche (data-basis): nur so weit herauszoomen,
+  // dass alter und neuer Fokus zusammen passen – innerhalb der Fläche, die beide Bilder
+  // abdecken. Überlappen die Bilder kaum, gibt es keinen gemeinsamen Ausschnitt (null).
+  function gemeinsam(alt, neu) {
+    var F = window.GOA_FOCUS;
+    var a = F.fokusVon(slides[alt]), b = F.fokusVon(slides[neu]);
+    var fa = F.flaecheVon(slides[alt]), fb = F.flaecheVon(slides[neu]);
+    if (!a || !b || !fa || !fb) return null;
+    var kx = Math.max(fa[0], fb[0]), ky = Math.max(fa[1], fb[1]);
+    var kw = Math.min(fa[0] + fa[2], fb[0] + fb[2]) - kx;
+    var kh = Math.min(fa[1] + fa[3], fb[1] + fb[3]) - ky;
+    if (kw < 0.5 * Math.min(fa[2], fb[2]) || kh < 0.5 * Math.min(fa[3], fb[3])) return null;
+    var x0 = Math.min(a[0], b[0]), y0 = Math.min(a[1], b[1]);
+    var x1 = Math.max(a[0] + a[2], b[0] + b[2]), y1 = Math.max(a[1] + a[3], b[1] + b[3]);
+    var rand = 0.06 * Math.max(x1 - x0, y1 - y0);
+    x0 = Math.max(kx, x0 - rand); y0 = Math.max(ky, y0 - rand);
+    x1 = Math.min(kx + kw, x1 + rand); y1 = Math.min(ky + kh, y1 + rand);
+    return { box: [x0, y0, x1 - x0, y1 - y0], klammer: [kx, ky, kw, kh] };
+  }
+
   function zoomWechsel(i, sofort) {
     var alt = index, t = ++lauf;
     setze(i);
@@ -144,17 +165,12 @@
     slides[alt].classList.add("text-aus");          // 1. Text und Hinweise blenden aus,
     slides[i].classList.add("text-aus");            //    das Bild zoomt heraus …
     slides[i].classList.remove("bereit");
-    var mussRaus;
+    var mussRaus, ausschnitt = null;
     var basis = altBild && neuBild && altBild.getAttribute("data-basis");
-    if (basis && basis === neuBild.getAttribute("data-basis")) {
-      // … bei gleichem Screenshot nur so weit, dass alter und neuer Fokus zusammen passen
-      var a = F.fokusVon(slides[alt]), b = F.fokusVon(slides[i]);
-      var x0 = Math.min(a[0], b[0]), y0 = Math.min(a[1], b[1]);
-      var x1 = Math.max(a[0] + a[2], b[0] + b[2]), y1 = Math.max(a[1] + a[3], b[1] + b[3]);
-      var rand = 0.06 * Math.max(x1 - x0, y1 - y0);
-      var box = [x0 - rand, y0 - rand, x1 - x0 + 2 * rand, y1 - y0 + 2 * rand];
-      F.bereich(slides[alt], box, true);
-      F.bereich(slides[i], box, false);
+    if (basis && basis === neuBild.getAttribute("data-basis")) ausschnitt = gemeinsam(alt, i);
+    if (ausschnitt) {
+      F.bereich(slides[alt], ausschnitt.box, ausschnitt.klammer, true);
+      F.bereich(slides[i], ausschnitt.box, ausschnitt.klammer, false);
       mussRaus = true;
     } else {
       // … sonst auf den ganzen Screenshot

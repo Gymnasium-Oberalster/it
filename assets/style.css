@@ -760,3 +760,9 @@ a.tile:focus-visible {
 @media (prefers-color-scheme: dark) {
   .slide-text { box-shadow: 0 -1px 0 var(--line), 0 -10px 24px -6px rgba(0, 0, 0, 0.5); }
 }
+
+@media (max-width: 420px) {
+  .pager-dots.viele .pager-dot { width: 10px; }
+  .pager-dots.viele .pager-dot::before { width: 5px; height: 5px; }
+  .pager-dots.viele .pager-dot.active::before { width: 10px; }
+}

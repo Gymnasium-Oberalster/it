@@ -89,6 +89,12 @@ window.PORTAL = {
       tone: "green",
       href: "anleitungen/fehlzeiten-exportieren.html"
     },
+    "anleitung-leg": {
+      title: "LEG-Termine anbieten",
+      icon: "termine",
+      tone: "orange",
+      href: "anleitungen/elternsprechtage.html"
+    },
     "anleitung-laden": {
       title: "Richtig laden",
       icon: "charge",
@@ -104,7 +110,7 @@ window.PORTAL = {
         { title: "Geräte", tiles: ["koffer-1"] },
         { title: "Hilfe & Service", tiles: ["self-help", "stoerung", "fernsteuern"] },
         { title: "Anleitungen", tiles: ["anleitung-anmelden", "anleitung-laden"] },
-        { title: "IServ", tiles: ["anleitung-fehlzeiten"] }
+        { title: "IServ", tiles: ["anleitung-fehlzeiten", "anleitung-leg"] }
       ]
     },
 

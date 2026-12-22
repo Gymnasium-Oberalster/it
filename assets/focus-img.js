@@ -8,6 +8,10 @@
  *                zur Orientierung, wo auf der Seite man ist.
  *   "bereich"    Ein frei gewählter Ausschnitt (data-bereich), z. B. alter und neuer Fokus
  *                zusammen – so wird beim Wechsel nur so weit wie nötig herausgezoomt.
+ * Bilder mit gleichem data-basis teilen ein Koordinatensystem (gleicher Maßstab, gleicher
+ * Ursprung oben links; data-offset="dx dy" für weiter unten aufgenommene Bilder). Im Zustand
+ * "bereich" liegen sie dann deckungsgleich übereinander: Seitenleiste und Kopfzeile springen
+ * beim Überblenden nicht.
  * Das Blätter-Skript (pager.js) wechselt über window.GOA_FOCUS zwischen beiden: Das
  * verlassene Bild zoomt heraus, das neue zoomt hinein, sobald es angekommen ist.
  * Ohne Blätter-Seite steht jedes Bild gleich im Fokus. Ohne JavaScript greift
@@ -18,15 +22,34 @@
   if (!bilder.length) return;
   var ruhig = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var mitBlaettern = !!document.getElementById("slides");
+  // data-fokus-ganz (am Schritte-Container): Fokus nie abschneiden, notfalls mit Rand
+  var ganz = !!document.querySelector("[data-fokus-ganz]");
+
+  function zahlen(img, attr) {
+    var v = img.getAttribute(attr);
+    return v ? v.split(/\s+/).map(Number) : null;
+  }
+  function versatz(img) { return zahlen(img, "data-offset") || [0, 0]; }
 
   function lage(img, zustand) {
     var rahmen = img.parentElement;
     var W = rahmen.clientWidth, H = rahmen.clientHeight;
     var iw = img.naturalWidth, ih = img.naturalHeight;
     if (!W || !H || !iw || !ih) return null;
-    // "bereich": frei gewählter Ausschnitt (data-bereich), sonst der Fokus des Bildes
-    var quelle = zustand === "bereich" && img.getAttribute("data-bereich") ? "data-bereich" : "data-focus";
-    var f = img.getAttribute(quelle).split(/\s+/).map(Number);
+    if (zustand === "bereich" && img.getAttribute("data-bereich")) {
+      // gemeinsame Koordinaten: Ausschnitt b, Bildfläche k (beide Bilder gleich behandelt)
+      var b = zahlen(img, "data-bereich"), k = zahlen(img, "data-klammer") || [0, 0, iw, ih];
+      var o = versatz(img);
+      var sb = Math.min(W / b[2], H / b[3]);
+      if (!ganz) sb = Math.max(sb, Math.max(W / k[2], H / k[3]));
+      function lageIn(R, k0, kl, b0, bl) {
+        if (kl * sb <= R) return (R - kl * sb) / 2 - k0 * sb;
+        return Math.min(-k0 * sb, Math.max(R - (k0 + kl) * sb, R / 2 - (b0 + bl / 2) * sb));
+      }
+      var xs = lageIn(W, k[0], k[2], b[0], b[2]), ys = lageIn(H, k[1], k[3], b[1], b[3]);
+      return { s: sb, x: xs + o[0] * sb, y: ys + o[1] * sb };
+    }
+    var f = zahlen(img, "data-focus");
     var fx = f[0], fy = f[1], fw = f[2], fh = f[3];
 
     if (zustand === "uebersicht") {
@@ -35,11 +58,14 @@
       return { s: u, x: (W - iw * u) / 2, y: (H - ih * u) / 2 };
     }
     var fuellen = Math.max(W / iw, H / ih);            // kleinster Zoom ohne leere Ränder
-    var s = Math.max(Math.min(W / fw, H / fh), fuellen);
-    // Fokus mittig, ohne dass ein Bildrand ins Sichtfeld rutscht
-    var x = Math.min(0, Math.max(W - iw * s, W / 2 - (fx + fw / 2) * s));
-    var y = Math.min(0, Math.max(H - ih * s, H / 2 - (fy + fh / 2) * s));
-    return { s: s, x: x, y: y };
+    var s = Math.min(W / fw, H / fh);                  // größter Zoom mit ganzem Fokus
+    if (!ganz) s = Math.max(s, fuellen);               // randlos, Fokus notfalls beschnitten
+    // Fokus mittig, ohne dass ein Bildrand ins Sichtfeld rutscht (kleineres Bild: mittig)
+    function achse(R, n, f0, fl) {
+      if (n * s <= R) return (R - n * s) / 2;
+      return Math.min(0, Math.max(R - n * s, R / 2 - (f0 + fl / 2) * s));
+    }
+    return { s: s, x: achse(W, iw, fx, fw), y: achse(H, ih, fy, fh) };
   }
 
   function zeige(img, zustand, animiert) {
@@ -76,16 +102,28 @@
 
   // Schnittstelle für pager.js
   window.GOA_FOCUS = {
-    // Fokus eines Schritts als [x, y, b, h] (oder null)
+    // Fokus eines Schritts als [x, y, b, h] in gemeinsamen Koordinaten (oder null)
     fokusVon: function (bereich) {
       var img = bereich.querySelector("img[data-focus]");
-      return img ? img.getAttribute("data-focus").split(/\s+/).map(Number) : null;
+      if (!img) return null;
+      var f = zahlen(img, "data-focus"), o = versatz(img);
+      return [f[0] + o[0], f[1] + o[1], f[2], f[3]];
     },
-    // Bilder eines Schritts auf einen Ausschnitt [x, y, b, h] zoomen
-    bereich: function (bereich, box, animiert) {
+    // Bildfläche eines Schritts als [x, y, b, h] in gemeinsamen Koordinaten
+    flaecheVon: function (bereich) {
+      var img = bereich.querySelector("img[data-focus]");
+      if (!img) return null;
+      var o = versatz(img);
+      return [o[0], o[1], img.naturalWidth || +img.getAttribute("width"),
+        img.naturalHeight || +img.getAttribute("height")];
+    },
+    // Bilder eines Schritts auf einen Ausschnitt [x, y, b, h] zoomen; klammer: Fläche,
+    // aus der der Ausschnitt nicht herausragen darf (gemeinsame Koordinaten)
+    bereich: function (bereich, box, klammer, animiert) {
       var imgs = bereich.querySelectorAll("img[data-focus]");
       for (var i = 0; i < imgs.length; i++) {
         imgs[i].setAttribute("data-bereich", box.map(Math.round).join(" "));
+        imgs[i].setAttribute("data-klammer", klammer.map(Math.round).join(" "));
         if (imgs[i].naturalWidth) zeige(imgs[i], "bereich", animiert);
         else imgs[i].setAttribute("data-zustand", "bereich");
       }

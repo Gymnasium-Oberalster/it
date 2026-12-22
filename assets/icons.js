@@ -106,6 +106,23 @@
       );
     },
 
+    /* Kalenderblatt mit Uhr – LEG-Termine anbieten */
+    termine: function () {
+      var slots = "";
+      [[30, 54], [52, 54], [74, 54], [30, 72], [52, 72], [30, 90]].forEach(function (p, i) {
+        slots += '<rect x="' + p[0] + '" y="' + p[1] + '" width="16" height="12" rx="3" fill="' + (i === 2 ? "#f59e0b" : "#cbd5e1") + '"/>';
+      });
+      return svg(
+        '<rect x="20" y="26" width="80" height="78" rx="10" fill="#fff" ' + S + "/>" +
+        '<path d="M20 36a10 10 0 0 1 10-10h60a10 10 0 0 1 10 10v8H20z" fill="#f59e0b" ' + S + "/>" +
+        '<rect x="36" y="18" width="7" height="16" rx="3.5" fill="' + INK + '"/>' +
+        '<rect x="77" y="18" width="7" height="16" rx="3.5" fill="' + INK + '"/>' +
+        slots +
+        '<circle cx="86" cy="88" r="18" fill="#fff" ' + S + "/>" +
+        '<path d="M86 78v10l7 5" fill="none" stroke="' + INK + '" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'
+      );
+    },
+
     /* Akku mit Blitz – Richtig laden */
     charge: function () {
       return svg(
