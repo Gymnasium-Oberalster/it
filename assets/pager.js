@@ -1,7 +1,8 @@
 /*
  * IT-Portal GOA – Blättern durch Anleitungsschritte.
  * Erwartet: #slides mit .slide-Abschnitten (id="schritt-N"), #pager-prev, #pager-next, #pager-dots.
- * Die Adresse merkt sich den Schritt (#schritt-2), so lässt sich ein Schritt direkt verlinken.
+ * Die Adresse merkt sich den Schritt (#schritt-2), bei Bildfolgen auch den Teilschritt
+ * (#schritt-8b), so lässt sich beides direkt verlinken und übersteht ein Neuladen.
  *
  * Zwei Arten des Wechsels:
  *   Blättern (Standard)  Die Schritte liegen nebeneinander; Wischen über Scroll-Snap.
@@ -37,6 +38,7 @@
   var ZOOM_MS = ruhig ? 0 : 600;  // muss zur Übergangszeit in focus-img.js passen
   var BLENDE_MS = ruhig ? 0 : 280;
   var index = 0;
+  var startAdresse = location.hash;   // vor dem Aufbau merken, der die Adresse schon setzt
 
   if (zoomModus) {
     box.classList.add("zoom-modus");
@@ -89,9 +91,12 @@
       if (k === i) d.setAttribute("aria-current", "step"); else d.removeAttribute("aria-current");
     });
     slides.forEach(function (s, k) { s.setAttribute("aria-hidden", k === i ? "false" : "true"); });
-    if (location.hash !== "#" + slides[i].id) {
-      try { history.replaceState(null, "", "#" + slides[i].id); } catch (e) {}
-    }
+  }
+
+  // Adresse eines Schritts, bei Bildfolgen mit Buchstabe des Teilschritts (#schritt-8b)
+  function adresse(slide, k) {
+    var f = zoomModus && folgeVon(slide);
+    return "#" + slide.id + (f ? f.bilder[k].getAttribute("data-teil") : "");
   }
 
   // Zurück/Weiter: Teilschritte einer Bildfolge zählen mit; „Fertig“ erst ganz am Ende
@@ -110,8 +115,13 @@
     nextLabel.textContent = ende ? fertigLabel
       : (letzterTeil && slides[i].getAttribute("data-next-label")) || "Weiter";
     next.setAttribute("href", ende ? fertigHref || root
-      : "#" + (letzterTeil ? slides[i + 1] : slides[i]).id);
+      : letzterTeil ? adresse(slides[i + 1], 0) : adresse(slides[i], t.k + 1));
     next.classList.toggle("done", ende);
+    // Adresse ersetzen (kein neuer Verlaufseintrag)
+    var hier = adresse(slides[i], t.k);
+    if (location.hash !== hier) {
+      try { history.replaceState(null, "", hier); } catch (e) {}
+    }
   }
 
   // ---------- Bildfolge ----------
@@ -391,7 +401,16 @@
   // nach Drehen / Größenänderung auf dem aktuellen Schritt bleiben
   window.addEventListener("resize", function () { if (!zoomModus) gehe(index, true); });
 
-  // Start: Schritt aus der Adresse
-  var start = slides.findIndex(function (s) { return "#" + s.id === location.hash; });
-  gehe(start < 0 ? 0 : start, true);
+  // Start: Schritt (und Teilschritt) aus der Adresse, z. B. #schritt-8b
+  var m = /^#(.+?)([a-z])?$/.exec(startAdresse) || [];
+  var start = slides.findIndex(function (s) { return s.id === m[1] + (m[2] || ""); });
+  var teil = 0;
+  if (start < 0) {
+    start = slides.findIndex(function (s) { return s.id === m[1]; });
+    var f = start >= 0 && zoomModus && folgeVon(slides[start]);
+    teil = f ? Math.max(0, f.bilder.findIndex(function (b) { return b.getAttribute("data-teil") === m[2]; })) : 0;
+  }
+  if (start < 0) start = 0;
+  if (teil) { index = start; folgeZeige(slides[start], teil); }
+  gehe(start, true, teil);
 })();

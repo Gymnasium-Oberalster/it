@@ -88,6 +88,12 @@ für sich.
   Teilschritt, Zurück ebenso rückwärts. Kommt man von hinten in einen Schritt, landet man
   beim letzten Teilschritt. „Fertig“ erscheint erst beim letzten Teilschritt des letzten
   Schritts. Tippen auf einen Buchstaben springt direkt dorthin.
+- **Adresse mit Teilschritt:** Die Adresse zeigt den Teilschritt mit an (`#schritt-8b`).
+  Dadurch übersteht die Position ein Neuladen, etwa wenn iOS den Tab nach einem Wechsel
+  in die IServ-App neu lädt. Außerdem lässt sich so gezielt verlinken. `#schritt-8` öffnet a.
+  Die Adresse wird nur ersetzt, die Zurück-Taste des Browsers verlässt also die Anleitung.
+  Gezielte Links erst setzen, wenn eine Anleitung stabil ist, denn die Nummern verschieben
+  sich beim Umbauen.
 - **Gleiche Seite** (gleiche Basis, anderer Fokus): Der Wechsel „scrollt“ zum neuen Ausschnitt.
 - **Andere Seite:** `data-neue-seite` an das Bild der neuen Seite. Dann wird herausgezoomt,
   überblendet und hineingezoomt, wie beim Blättern zwischen Schritten.
