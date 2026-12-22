@@ -15,6 +15,12 @@ Sie ist das Vorbild für neue Anleitungen mit Screenshots.
 - **Nur hochauflösende Screenshots** (gekachelt aufgenommen, siehe unten).
 - **Alles Markierte ist zu sehen:** Hat ein Bild zwei Markierungen, zeigt der Fokus beide.
 - **Kurze Texte:** ein Satz oder Teilschritte a/b/c mit fetten Schlüsselwörtern.
+- **Keine Fließtexte für mehrere Handlungen:** Umfasst ein Schritt mehr als eine Handlung
+  (tippen, wählen, bestätigen …) oder Handlung plus Ergebnis, wird er in Teilschritte a/b/c
+  gegliedert – auch ohne Bildfolge. Ein einzelner `<p>` nur für genau eine Handlung.
+- **Schrittnummer auf der Trennlinie:** Der Kreis mit der Nummer sitzt auf der Linie zwischen
+  Bild und Text, die Phase steht rechts daneben, der Text nutzt die volle Breite. Hinweiskarten
+  enden deshalb 26 px über der Linie.
   Kein Text, der schon im Bild steht. Der Textbereich ist bei allen Schritten gleich hoch.
   Er darf also nicht über den bisher höchsten Schritt hinauswachsen.
 - **Hinweiskarten** liegen im Bild und sind präsent. Sie dürfen nichts Markiertes verdecken.
