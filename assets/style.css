@@ -541,6 +541,7 @@ a.tile:focus-visible {
   flex: 1;
   min-height: 170px;
   background: var(--tone-slate);
+  container-type: inline-size;   /* Hinweiskarten wachsen mit der Bildfläche */
 }
 
 .slide-media .illu {
@@ -555,21 +556,29 @@ a.tile:focus-visible {
   left: 10px;
   right: 10px;
   bottom: 10px;
-  max-width: 460px;
+  /* iPhone: 15 px wie bisher; auf größeren Bildflächen mitwachsen (iPad etwa 22 px) */
+  font-size: 15px;
+  font-size: clamp(15px, 2.6cqi + 6px, 22px);
+  max-width: 30.5em;
   margin: 0 auto;
   display: grid;
-  gap: 8px;
+  gap: 0.55em;
 }
 
 .media-notes.mid { bottom: auto; top: 50%; transform: translateY(-38%); }
 
 .media-notes .callout {
   margin: 0;
-  padding: 10px 12px;
-  font-size: 15px;
+  padding: 0.67em 0.8em;
+  border-left-width: max(5px, 0.33em);
+  border-radius: max(16px, 1.05em);
+  font-size: inherit;
   line-height: 1.35;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
 }
+
+.media-notes .callout p + p { margin-top: 0.4em; }
+.media-notes .callout p:not(:only-child) > strong:first-child { margin-bottom: 0.4em; }
 
 .slide-text {
   position: relative;
@@ -722,6 +731,26 @@ a.tile:focus-visible {
   transition: opacity 0.3s ease;
 }
 .slide.bereit .slide-media.am-ende .folge-nochmal { opacity: 1; pointer-events: auto; }
+.folge-zeit {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  height: 5px;
+  background: rgba(20, 24, 32, 0.14);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  pointer-events: none;
+}
+.folge-zeit.laeuft { opacity: 1; }
+.folge-zeit i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: 0 0;
+}
 @media (prefers-reduced-motion: reduce) {
   .folge-nochmal { display: none; }
 }

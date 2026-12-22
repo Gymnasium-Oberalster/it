@@ -15,7 +15,8 @@
  * läuft die Folge einmal durch und bleibt beim letzten Bild stehen; der passende Teilschritt
  * ist hervorgehoben. Tippen auf einen Teilschritt zeigt dessen Bild, ↻ spielt erneut ab.
  * Gleiche Seite, anderer Fokus: es wird hingescrollt; data-neue-seite am Bild: nur überblenden.
- * <div class="media-notes" data-teil="b"> erscheint nur bei Bild b. Bei reduzierter Bewegung
+ * <div class="media-notes" data-teil="b"> erscheint nur bei Bild b. Ein Balken am unteren
+ * Bildrand zeigt, wie lange das aktuelle Bild noch stehen bleibt. Bei reduzierter Bewegung
  * kein Abspielen.
  *
  * Optional: data-done-href / data-done-label am #slides für Ziel und Text des letzten Knopfs,
@@ -111,7 +112,8 @@
       media: media,
       bilder: Array.prototype.slice.call(media.querySelectorAll("img[data-teil]")),
       teile: Array.prototype.slice.call(slide.querySelectorAll("li[data-teil]")),
-      knopf: media.querySelector(".folge-nochmal")
+      knopf: media.querySelector(".folge-nochmal"),
+      balken: media.querySelector(".folge-zeit")
     };
   }
 
@@ -167,7 +169,24 @@
     return 0;
   }
 
-  function folgeStopp() { clearTimeout(folgeTimer); }
+  // Zeitbalken am unteren Bildrand: läuft in ms voll, solange das Bild stehen bleibt
+  function balkenStart(f, ms) {
+    if (!f.balken) return;
+    var b = f.balken.firstChild;
+    b.style.transition = "none";
+    b.style.transform = "scaleX(0)";
+    void b.offsetWidth;
+    b.style.transition = "transform " + ms + "ms linear";
+    b.style.transform = "scaleX(1)";
+    f.balken.classList.add("laeuft");
+  }
+  function balkenAus() {
+    Array.prototype.forEach.call(document.querySelectorAll(".folge-zeit.laeuft"), function (z) {
+      z.classList.remove("laeuft");
+    });
+  }
+
+  function folgeStopp() { clearTimeout(folgeTimer); balkenAus(); }
 
   // von vorn: erstes Bild sofort, dann die übrigen nacheinander
   function folgeAbspielen(slide, t) {
@@ -178,11 +197,14 @@
     if (ruhig) return;
     var k = 0;
     (function weiter(dauer) {
+      if (k >= f.bilder.length - 1) { balkenAus(); return; }
       // nach einem Zoom-Übergang etwas länger stehen lassen
+      var ms = FOLGE_MS + Math.max(0, dauer - ZOOM_MS);
+      balkenStart(f, ms);
       folgeTimer = setTimeout(function () {
-        if (t !== lauf || k >= f.bilder.length - 1) return;
+        if (t !== lauf) return;
         weiter(folgeZeige(slide, ++k));
-      }, FOLGE_MS + Math.max(0, dauer - ZOOM_MS));
+      }, ms);
     })(0);
   }
 
@@ -212,6 +234,13 @@
         f.knopf.setAttribute("aria-label", "Ablauf noch einmal zeigen");
         f.knopf.textContent = "↻";
         f.media.appendChild(f.knopf);
+      }
+      if (!f.balken && !ruhig) {
+        f.balken = document.createElement("div");
+        f.balken.className = "folge-zeit";
+        f.balken.setAttribute("aria-hidden", "true");
+        f.balken.appendChild(document.createElement("i"));
+        f.media.appendChild(f.balken);
       }
       f.knopf.addEventListener("click", function () { if (index === i) folgeAbspielen(slide, lauf); });
     });
