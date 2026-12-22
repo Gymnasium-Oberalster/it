@@ -148,12 +148,13 @@
       }
     },
     // Bildfolge: vom Fokus des alten zum Fokus des neuen Bildes „scrollen“, wenn beide
-    // dieselbe Seite zeigen (gleiches data-basis). Das neue Bild startet deckungsgleich an
+    // dieselbe Seite zeigen (gleiches data-basis, kein data-neue-seite). Das neue Bild startet deckungsgleich an
     // der alten Stelle, beide gleiten gemeinsam weiter. Vor dem Umschalten der Sichtbarkeit
     // aufrufen. Gibt false zurück, wenn nicht geglitten wird.
     gleite: function (alt, neu) {
       if (ruhig || !alt || !neu || alt === neu || !alt.naturalWidth || !neu.naturalWidth) return false;
       if (alt.getAttribute("data-basis") !== neu.getAttribute("data-basis")) return false;
+      if (neu.hasAttribute("data-neue-seite") || alt.hasAttribute("data-neue-seite")) return false;
       var fa = zahlen(alt, "data-focus"), fn = zahlen(neu, "data-focus");
       if (fa.join() === fn.join() && versatz(alt).join() === versatz(neu).join()) return false;
       var oa = versatz(alt), on = versatz(neu);
@@ -175,6 +176,11 @@
       return true;
     },
     // alle Fokus-Bilder eines Schritts umschalten
+    // ein einzelnes Bild in einen Zustand bringen (Bildfolge mit Seitenwechsel)
+    zeigeBild: function (img, zustand, animiert) {
+      if (img.naturalWidth) zeige(img, zustand, animiert);
+      else img.setAttribute("data-zustand", zustand);
+    },
     setze: function (bereich, zustand, animiert) {
       var imgs = bereich.querySelectorAll("img[data-focus]");
       for (var i = 0; i < imgs.length; i++) {

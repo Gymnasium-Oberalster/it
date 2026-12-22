@@ -409,6 +409,7 @@ a.tile:focus-visible {
 .callout p { margin: 0; }
 .callout p + p { margin-top: 6px; }
 .callout strong { display: block; margin-bottom: 2px; }
+.callout p:not(:only-child) > strong:first-child { margin-bottom: 6px; }
 .callout.ok { background: var(--ok-bg); border-color: var(--ok-line); }
 .callout.warn { background: var(--warn-bg); border-color: var(--warn-line); }
 .callout.stop { background: var(--stop-bg); border-color: var(--stop-line); }
@@ -783,6 +784,14 @@ a.tile:focus-visible {
   opacity: 1;
   transform: none;
   transition: opacity 0.7s cubic-bezier(0.4, 0, 0.2, 1), transform 0.7s cubic-bezier(0.4, 0, 0.2, 1);
+}
+/* Bildfolge: Hinweis mit data-teil nur beim passenden Bild */
+.slides .slide-media[data-folge] .media-notes[data-teil]:not(.sichtbar),
+.slides.zoom-modus .slide.bereit .slide-media[data-folge] .media-notes[data-teil]:not(.sichtbar) {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(8px) scale(0.98);
+  transition: opacity 0.3s ease, transform 0.3s ease, visibility 0s 0.3s;
 }
 @media (prefers-reduced-motion: reduce) {
   .slides.zoom-modus > .slide, .slides.zoom-modus > .slide.active,

@@ -14,7 +14,9 @@
  * <img data-focus data-teil="a|b|…">, dazu Teilschritte <li data-teil="a|b|…">. Beim Ankommen
  * läuft die Folge einmal durch und bleibt beim letzten Bild stehen; der passende Teilschritt
  * ist hervorgehoben. Tippen auf einen Teilschritt zeigt dessen Bild, ↻ spielt erneut ab.
- * Bilder einer Folge haben denselben Fokus. Bei reduzierter Bewegung kein Abspielen.
+ * Gleiche Seite, anderer Fokus: es wird hingescrollt; data-neue-seite am Bild: nur überblenden.
+ * <div class="media-notes" data-teil="b"> erscheint nur bei Bild b. Bei reduzierter Bewegung
+ * kein Abspielen.
  *
  * Optional: data-done-href / data-done-label am #slides für Ziel und Text des letzten Knopfs,
  * data-next-label an einer .slide für einen eigenen Text des Weiter-Knopfs.
@@ -99,6 +101,7 @@
 
   // ---------- Bildfolge ----------
   var FOLGE_MS = 2200;   // Standzeit je Bild
+  var FOLGE_BLENDE_MS = 450; // Überblenden der Bilder (opacity in focus-img.js)
   var folgeTimer = 0;
 
   function folgeVon(slide) {
@@ -112,24 +115,56 @@
     };
   }
 
+  // Wechsel auf eine andere Seite (data-neue-seite an einem der beiden Bilder)
+  function seitenwechsel(a, b) { return a.hasAttribute("data-neue-seite") || b.hasAttribute("data-neue-seite"); }
+
+  // Zeigt Bild k der Folge. Gibt zurück, wie lange der Übergang dauert (ms).
   function folgeZeige(slide, k) {
     var f = folgeVon(slide);
-    if (!f) return;
-    var teil = f.bilder[k].getAttribute("data-teil");
-    // gleiche Seite, anderer Ausschnitt: hinscrollen statt nur überblenden
+    if (!f) return 0;
+    var neu = f.bilder[k], teil = neu.getAttribute("data-teil");
     var vorher = f.bilder.filter(function (b) { return b.classList.contains("aktiv"); })[0];
-    if (vorher && slide.classList.contains("bereit")) window.GOA_FOCUS.gleite(vorher, f.bilder[k]);
-    // das neue Bild blendet über dem bisherigen ein; das bleibt so lange darunter stehen
-    f.bilder.forEach(function (b, j) {
-      if (j === k) { b.classList.remove("war"); b.classList.add("aktiv"); return; }
-      if (b.classList.contains("aktiv")) {
-        b.classList.add("war");
-        setTimeout(function () { b.classList.remove("war"); }, 500);
-      }
-      b.classList.remove("aktiv");
-    });
+    var bereit = slide.classList.contains("bereit");
+    var nr = slide._folgeNr = (slide._folgeNr || 0) + 1;   // neuer Wechsel bricht alten ab
     f.teile.forEach(function (li) { li.classList.toggle("jetzt", li.getAttribute("data-teil") === teil); });
     f.media.classList.toggle("am-ende", k === f.bilder.length - 1);
+
+    function umschalten() {
+      // das neue Bild blendet über dem bisherigen ein; das bleibt so lange darunter stehen
+      f.bilder.forEach(function (b, j) {
+        if (j === k) { b.classList.remove("war"); b.classList.add("aktiv"); return; }
+        if (b.classList.contains("aktiv")) {
+          b.classList.add("war");
+          setTimeout(function () { b.classList.remove("war"); }, 500);
+        }
+        b.classList.remove("aktiv");
+      });
+      // Hinweise mit data-teil nur beim passenden Bild zeigen
+      Array.prototype.forEach.call(f.media.querySelectorAll(".media-notes[data-teil]"), function (n) {
+        n.classList.toggle("sichtbar", n.getAttribute("data-teil") === teil);
+      });
+    }
+
+    // andere Seite: wie beim Blättern herauszoomen, überblenden, hineinzoomen
+    if (vorher && vorher !== neu && bereit && !ruhig && seitenwechsel(vorher, neu)) {
+      var F = window.GOA_FOCUS;
+      var a = gemeinsamBilder(vorher, neu);
+      if (a) F.bereich(f.media, a.box, a.klammer, true);
+      else F.setze(f.media, "uebersicht", true);
+      setTimeout(function () {
+        if (slide._folgeNr !== nr) return;
+        umschalten();
+        setTimeout(function () {
+          if (slide._folgeNr === nr) F.zeigeBild(neu, "fokus", true);
+        }, FOLGE_BLENDE_MS);
+      }, ZOOM_MS);
+      return ZOOM_MS + FOLGE_BLENDE_MS + ZOOM_MS;
+    }
+
+    // gleiche Seite, anderer Ausschnitt: hinscrollen statt nur überblenden
+    if (vorher && bereit) window.GOA_FOCUS.gleite(vorher, neu);
+    umschalten();
+    return 0;
   }
 
   function folgeStopp() { clearTimeout(folgeTimer); }
@@ -142,13 +177,13 @@
     folgeZeige(slide, 0);
     if (ruhig) return;
     var k = 0;
-    (function weiter() {
+    (function weiter(dauer) {
+      // nach einem Zoom-Übergang etwas länger stehen lassen
       folgeTimer = setTimeout(function () {
         if (t !== lauf || k >= f.bilder.length - 1) return;
-        folgeZeige(slide, ++k);
-        weiter();
-      }, FOLGE_MS);
-    })();
+        weiter(folgeZeige(slide, ++k));
+      }, FOLGE_MS + Math.max(0, dauer - ZOOM_MS));
+    })(0);
   }
 
   if (zoomModus) {
@@ -227,9 +262,23 @@
   // abdecken. Überlappen die Bilder kaum, gibt es keinen gemeinsamen Ausschnitt (null).
   function gemeinsam(alt, neu) {
     var F = window.GOA_FOCUS;
-    var a = F.fokusVon(slides[alt]), b = F.fokusVon(slides[neu]);
-    var fa = F.flaecheVon(slides[alt]), fb = F.flaecheVon(slides[neu]);
-    if (!a || !b || !fa || !fb) return null;
+    return gemeinsamBilder(F.hauptbild(slides[alt]), F.hauptbild(slides[neu]));
+  }
+  function gemeinsamBilder(bildA, bildB) {
+    if (!bildA || !bildB) return null;
+    function zahlen(img, attr) { var v = img.getAttribute(attr); return v ? v.split(/\s+/).map(Number) : null; }
+    function versatz(img) { return zahlen(img, "data-offset") || [0, 0]; }
+    function fokus(img) {
+      var f = zahlen(img, "data-focus"), o = versatz(img);
+      return f && [f[0] + o[0], f[1] + o[1], f[2], f[3]];
+    }
+    function flaeche(img) {
+      var o = versatz(img);
+      return [o[0], o[1], img.naturalWidth || +img.getAttribute("width"),
+        img.naturalHeight || +img.getAttribute("height")];
+    }
+    var a = fokus(bildA), b = fokus(bildB), fa = flaeche(bildA), fb = flaeche(bildB);
+    if (!a || !b || !fa[2] || !fb[2]) return null;
     var kx = Math.max(fa[0], fb[0]), ky = Math.max(fa[1], fb[1]);
     var kw = Math.min(fa[0] + fa[2], fb[0] + fb[2]) - kx;
     var kh = Math.min(fa[1] + fa[3], fb[1] + fb[3]) - ky;
