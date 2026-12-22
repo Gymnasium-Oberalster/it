@@ -10,6 +10,12 @@
  *                        sich nicht seitlich: herauszoomen → in der Übersicht überblenden →
  *                        auf den neuen Fokus hineinzoomen. Wischen löst denselben Wechsel aus.
  *
+ * Bildfolge (nur Zoom-Wechsel): <div class="slide-media shot" data-folge> mit mehreren
+ * <img data-focus data-teil="a|b|…">, dazu Teilschritte <li data-teil="a|b|…">. Beim Ankommen
+ * läuft die Folge einmal durch und bleibt beim letzten Bild stehen; der passende Teilschritt
+ * ist hervorgehoben. Tippen auf einen Teilschritt zeigt dessen Bild, ↻ spielt erneut ab.
+ * Bilder einer Folge haben denselben Fokus. Bei reduzierter Bewegung kein Abspielen.
+ *
  * Optional: data-done-href / data-done-label am #slides für Ziel und Text des letzten Knopfs,
  * data-next-label an einer .slide für einen eigenen Text des Weiter-Knopfs.
  */
@@ -91,6 +97,88 @@
     }
   }
 
+  // ---------- Bildfolge ----------
+  var FOLGE_MS = 2200;   // Standzeit je Bild
+  var folgeTimer = 0;
+
+  function folgeVon(slide) {
+    var media = slide.querySelector("[data-folge]");
+    if (!media) return null;
+    return {
+      media: media,
+      bilder: Array.prototype.slice.call(media.querySelectorAll("img[data-teil]")),
+      teile: Array.prototype.slice.call(slide.querySelectorAll("li[data-teil]")),
+      knopf: media.querySelector(".folge-nochmal")
+    };
+  }
+
+  function folgeZeige(slide, k) {
+    var f = folgeVon(slide);
+    if (!f) return;
+    var teil = f.bilder[k].getAttribute("data-teil");
+    // das neue Bild blendet über dem bisherigen ein; das bleibt so lange darunter stehen
+    f.bilder.forEach(function (b, j) {
+      if (j === k) { b.classList.remove("war"); b.classList.add("aktiv"); return; }
+      if (b.classList.contains("aktiv")) {
+        b.classList.add("war");
+        setTimeout(function () { b.classList.remove("war"); }, 500);
+      }
+      b.classList.remove("aktiv");
+    });
+    f.teile.forEach(function (li) { li.classList.toggle("jetzt", li.getAttribute("data-teil") === teil); });
+    f.media.classList.toggle("am-ende", k === f.bilder.length - 1);
+  }
+
+  function folgeStopp() { clearTimeout(folgeTimer); }
+
+  // von vorn: erstes Bild sofort, dann die übrigen nacheinander
+  function folgeAbspielen(slide, t) {
+    var f = folgeVon(slide);
+    if (!f) return;
+    folgeStopp();
+    folgeZeige(slide, 0);
+    if (ruhig) return;
+    var k = 0;
+    (function weiter() {
+      folgeTimer = setTimeout(function () {
+        if (t !== lauf || k >= f.bilder.length - 1) return;
+        folgeZeige(slide, ++k);
+        weiter();
+      }, FOLGE_MS);
+    })();
+  }
+
+  if (zoomModus) {
+    slides.forEach(function (slide, i) {
+      var f = folgeVon(slide);
+      if (!f) return;
+      slide.classList.add("mit-folge");
+      folgeZeige(slide, 0);
+      f.teile.forEach(function (li) {
+        li.setAttribute("role", "button");
+        li.setAttribute("tabindex", "0");
+        function waehle() {
+          folgeStopp();
+          var k = f.bilder.findIndex(function (b) { return b.getAttribute("data-teil") === li.getAttribute("data-teil"); });
+          if (k >= 0) folgeZeige(slide, k);
+        }
+        li.addEventListener("click", waehle);
+        li.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); waehle(); }
+        });
+      });
+      if (!f.knopf) {
+        f.knopf = document.createElement("button");
+        f.knopf.type = "button";
+        f.knopf.className = "folge-nochmal";
+        f.knopf.setAttribute("aria-label", "Ablauf noch einmal zeigen");
+        f.knopf.textContent = "↻";
+        f.media.appendChild(f.knopf);
+      }
+      f.knopf.addEventListener("click", function () { if (index === i) folgeAbspielen(slide, lauf); });
+    });
+  }
+
   // ---------- Zoom-Wechsel ----------
   var lauf = 0; // jeder neue Wechsel bricht die geplanten Schritte des vorigen ab
 
@@ -113,7 +201,7 @@
 
   // Bild vor dem Überblenden fertig dekodieren (höchstens 600 ms warten)
   function bildBereit(slide, weiter) {
-    var img = slide.querySelector("img[data-focus]");
+    var img = window.GOA_FOCUS.hauptbild(slide);
     if (!img || !img.decode) return weiter();
     var fertig = false;
     function los() { if (!fertig) { fertig = true; weiter(); } }
@@ -128,6 +216,7 @@
     slides[i].classList.remove("text-aus");          // Text blendet während des Zooms ein
     F.setze(slides[i], "fokus", true);
     setTimeout(function () { if (t === lauf) slides[i].classList.add("bereit"); }, ZOOM_MS * 0.7);
+    setTimeout(function () { if (t === lauf) folgeAbspielen(slides[i], t); }, ZOOM_MS);
   }
 
   // Gleicher Screenshot oder gleiche Oberfläche (data-basis): nur so weit herauszoomen,
@@ -154,13 +243,15 @@
     var alt = index, t = ++lauf;
     setze(i);
     var F = window.GOA_FOCUS;
+    folgeStopp();
+    if (alt !== i && folgeVon(slides[i])) folgeZeige(slides[i], 0);
     if (sofort || alt === i) {
       sichtbar(i);
       setTimeout(function () { if (t === lauf) hineinzoomen(i, t); }, sofort ? 350 : 0);
       return;
     }
-    var altBild = slides[alt].querySelector("img[data-focus]");
-    var neuBild = slides[i].querySelector("img[data-focus]");
+    var altBild = F.hauptbild(slides[alt]);
+    var neuBild = F.hauptbild(slides[i]);
     slides.forEach(function (s, k) { if (k !== i) s.classList.remove("bereit"); });
     slides[alt].classList.add("text-aus");          // 1. Text und Hinweise blenden aus,
     slides[i].classList.add("text-aus");            //    das Bild zoomt heraus …

@@ -71,7 +71,11 @@
   function zeige(img, zustand, animiert) {
     var l = lage(img, zustand);
     if (!l) return;
-    img.style.transition = animiert && !ruhig ? "transform 0.6s cubic-bezier(0.45, 0, 0.2, 1)" : "none";
+    // opacity: Überblenden zwischen den Bildern einer Bildfolge (pager.js, data-folge)
+    var blende = ruhig ? "" : ", opacity 0.45s ease";
+    img.style.transition = animiert && !ruhig
+      ? "transform 0.6s cubic-bezier(0.45, 0, 0.2, 1)" + blende
+      : (ruhig ? "none" : "opacity 0.45s ease");
     img.style.transform = "translate(" + l.x + "px, " + l.y + "px) scale(" + l.s + ")";
     img.setAttribute("data-zustand", zustand);
   }
@@ -100,18 +104,24 @@
     });
   });
 
+  // Bild, das ein Schritt gerade zeigt (bei einer Bildfolge das aktive)
+  function hauptbild(bereich) {
+    return bereich.querySelector("img[data-focus].aktiv") || bereich.querySelector("img[data-focus]");
+  }
+
   // Schnittstelle für pager.js
   window.GOA_FOCUS = {
+    hauptbild: hauptbild,
     // Fokus eines Schritts als [x, y, b, h] in gemeinsamen Koordinaten (oder null)
     fokusVon: function (bereich) {
-      var img = bereich.querySelector("img[data-focus]");
+      var img = hauptbild(bereich);
       if (!img) return null;
       var f = zahlen(img, "data-focus"), o = versatz(img);
       return [f[0] + o[0], f[1] + o[1], f[2], f[3]];
     },
     // Bildfläche eines Schritts als [x, y, b, h] in gemeinsamen Koordinaten
     flaecheVon: function (bereich) {
-      var img = bereich.querySelector("img[data-focus]");
+      var img = hauptbild(bereich);
       if (!img) return null;
       var o = versatz(img);
       return [o[0], o[1], img.naturalWidth || +img.getAttribute("width"),

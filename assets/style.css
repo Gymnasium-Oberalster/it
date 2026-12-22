@@ -693,6 +693,37 @@ a.tile:focus-visible {
 }
 .media-notes.top { bottom: auto; top: 10px; }
 
+/* Bildfolge (pager.js, data-folge): mehrere Bilder übereinander, das aktive ist sichtbar */
+.slide-media[data-folge] img[data-teil] { opacity: 0; z-index: 0; }
+.slide-media[data-folge] img[data-teil].war { opacity: 1; z-index: 0; }
+.slide-media[data-folge] img[data-teil].aktiv { opacity: 1; z-index: 1; }
+.slide.mit-folge .sub-steps li { cursor: pointer; border-radius: 8px; transition: opacity 0.3s ease; }
+.slide.mit-folge .sub-steps li:not(.jetzt) { opacity: 0.5; }
+.slide.mit-folge .sub-steps li.jetzt .letter { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok-line) 35%, transparent); }
+.slide.mit-folge .sub-steps li:focus-visible { outline: 2px solid var(--ok-line); outline-offset: 2px; }
+.folge-nochmal {
+  position: absolute;
+  right: 10px;
+  bottom: 10px;
+  z-index: 3;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(20, 24, 32, 0.62);
+  color: #fff;
+  font-size: 22px;
+  line-height: 40px;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s ease;
+}
+.slide.bereit .slide-media.am-ende .folge-nochmal { opacity: 1; pointer-events: auto; }
+@media (prefers-reduced-motion: reduce) {
+  .folge-nochmal { display: none; }
+}
+
 /* Viele Schritte auf schmalen Geräten: Knöpfe und Punkte kompakter */
 @media (max-width: 420px) {
   .pager-nav { gap: 6px; }
