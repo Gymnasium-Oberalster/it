@@ -10,6 +10,7 @@ z. B. `ipads/koffer1.html`.
 - `index.html` – Startseite
 - `ipads/koffer1.html` – Seite für iPad-Koffer 1 (QR-Code-Ziel)
 - `anleitungen/` – Schritt-für-Schritt-Anleitungen
+- `werkzeuge/` – Leitfaden für Screenshot-Anleitungen (`ANLEITUNGEN.md`) und Bildwerkzeug
 - `assets/data.js` – **alle Kacheln und Seiten werden hier gepflegt**
 - `assets/icons.js` – SVG-Illustrationen der Kacheln
 - `assets/app.js` – baut die Kacheln aus `data.js`

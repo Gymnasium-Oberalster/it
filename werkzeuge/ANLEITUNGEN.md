@@ -1,0 +1,164 @@
+# Leitfaden: Screenshot-Anleitungen im IT-Portal
+
+Erarbeitet an der Anleitung „LEG-Termine anbieten“ (`anleitungen/elternsprechtage.html`).
+Sie ist das Vorbild für neue Anleitungen mit Screenshots.
+
+## Ansprüche
+
+- **Mobil zuerst:** Jeder Schritt passt komplett auf ein iPhone 12 mini (375 × 629 im
+  Browser, 375 × 812 im Vollbild); auf dem iPad 11 (834 × 1194) wirkt er genauso aufgeräumt.
+- **Blättern, nicht scrollen.** Das Bild wird nie seitlich geschoben, nur gezoomt:
+  heraus, überblenden, hinein. Dabei nur so weit wie nötig herauszoomen.
+  Nichts darf springen oder zucken.
+- **Randlos:** Der Bildbereich ist immer ganz gefüllt; Screenshots wirken nie
+  „komisch abgeschnitten“, auch nicht im herausgezoomten Zustand.
+- **Nur hochauflösende Screenshots** (gekachelt aufgenommen, siehe unten).
+- **Alles Markierte ist zu sehen:** Hat ein Bild zwei Markierungen, zeigt der Fokus beide.
+- **Kurze Texte:** ein Satz oder Teilschritte a/b/c mit fetten Schlüsselwörtern.
+  Kein Text, der schon im Bild steht. Der Textbereich ist bei allen Schritten gleich hoch.
+  Er darf also nicht über den bisher höchsten Schritt hinauswachsen.
+- **Hinweiskarten** liegen im Bild und sind präsent. Sie dürfen nichts Markiertes verdecken.
+- **Personenbezogene Daten:** Namen von Schüler:innen und Eltern durch Pseudonyme ersetzen
+  (Max Mustermann, Erika Mustermann). Unschärfe nur, wenn Pseudonyme nicht sauber gehen.
+  Lehrkräfte-Kürzel sind unproblematisch.
+- **Testdaten statt echter Daten:** In IServ nur mit Testklassen/-gruppen arbeiten;
+  nichts anlegen, was echte Eltern oder Schüler:innen erreichen könnte.
+
+## Seite anlegen
+
+Vorlage: `anleitungen/elternsprechtage.html` kopieren. Wichtig sind:
+
+```html
+<body class="pager-page" data-root="../">
+<div class="slides" id="slides" tabindex="0" aria-label="Schritte der Anleitung"
+     data-zoom-wechsel data-gleiche-hoehe data-fokus-ganz>
+  <section class="slide" id="schritt-1" aria-label="Schritt 1 von 9">
+    <div class="slide-card">
+      <div class="slide-media shot">
+        <img src="../assets/img/anleitungen/xyz-1.jpg" width="2516" height="1746"
+             data-focus="x y b h" data-basis="iserv-quer" alt="…">
+      </div>
+      <div class="slide-text">
+        <span class="step-num">1</span>
+        <div class="step-text">
+          <p class="phase">Kurzer Titel</p>
+          <p>Ein Satz mit <strong>Schlüsselwort</strong>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+```
+
+- `data-zoom-wechsel`: Wechsel nur per Zoom. `data-gleiche-hoehe`: gleich hoher Textbereich.
+  `data-fokus-ganz`: Der Fokus wird nie abgeschnitten (notfalls mit Rand).
+- `data-focus="x y b h"` in Pixeln des Bildes: Ausschnitt, auf den gezoomt wird.
+  Ihn großzügig um die Markierung legen, mit etwas Umgebung zur Orientierung.
+- `data-basis`: Bilder mit gleicher Basis teilen ein Koordinatensystem (gleiche Oberfläche,
+  gleicher Maßstab). Dann zoomt der Wechsel nur so weit heraus, dass beide Ausschnitte
+  passen. Gängig: `iserv-quer` (Desktop-Ansicht), `iserv-hoch`; eine eigene Basis für Seiten
+  mit anderem Aufbau (z. B. `iserv-bestaetigen`).
+- `data-offset="0 y"`: Das Bild wurde weiter unten auf derselben Seite aufgenommen
+  (y = scrollY × Pixel pro CSS-Pixel). So bleibt der Wechsel ruhig.
+- Teilschritte: `<ol class="sub-steps"><li><span class="letter">a</span><span>…</span></li>…</ol>`.
+- Weiter-Knopf umbenennen: `data-next-label` an der `.slide`. Letzter Knopf:
+  `data-done-href` und `data-done-label` am `#slides`.
+- Im Portal eintragen: Kachel in `assets/data.js` (`tiles`, z. B. `"anleitung-leg"`) und in
+  die passende Gruppe einer Seite aufnehmen.
+
+## Bildfolgen (ein Schritt, mehrere Bilder)
+
+Bildfolgen lohnen sich, wenn mehrere Klicks zu einem Gedanken gehören, z. B. eine Navigation
+(Modul → Verwalten → Hinzufügen) oder Bearbeiten → Eintragen → Speichern. So entstehen keine
+Mini-Schritte. Ein Schritt mit viel Inhalt (viele Felder plus Hinweiskarte) bleibt dagegen
+für sich.
+
+```html
+<div class="slide-media shot" data-folge>
+  <img src="…-6a.jpg" … data-teil="a">
+  <img src="…-6b.jpg" … data-teil="b">
+  <img src="…-6c.jpg" … data-teil="c" data-neue-seite>
+  <div class="media-notes top" data-teil="b"><div class="callout warn">…</div></div>
+</div>
+…
+<ol class="sub-steps"><li data-teil="a">…</li><li data-teil="b">…</li>…</ol>
+```
+
+- Die Folge läuft nach dem Hineinzoomen einmal durch: 2,2 s je Bild, unten läuft ein
+  Zeitbalken. Danach bleibt das letzte Bild stehen, und ↻ spielt sie erneut ab.
+  Tippen auf einen Buchstaben zeigt dessen Bild.
+- **Gleiche Seite** (gleiche Basis, anderer Fokus): Der Wechsel „scrollt“ zum neuen Ausschnitt.
+- **Andere Seite:** `data-neue-seite` an das Bild der neuen Seite. Dann wird herausgezoomt,
+  überblendet und hineingezoomt, wie beim Blättern zwischen Schritten.
+- **Hinweiskarte nur bei einem Teilschritt:** `data-teil` an die `.media-notes`.
+- Bei „Bewegung reduzieren“ wird nicht automatisch abgespielt.
+
+## Hinweiskarten
+
+```html
+<div class="media-notes top"><div class="callout warn"><p><strong>Überschrift?</strong>Text.</p></div></div>
+```
+
+- Farben: `ok` (grün, Tipp/Entwarnung), `warn` (gelb, wichtig), `stop` (rot, Achtung).
+- Position: Standard unten, `top` oben, `mid` mittig. Die Position so wählen, dass keine
+  Markierung verdeckt wird; auf dem iPhone und dem iPad prüfen.
+- Die Karten wachsen mit der Bildfläche (iPhone 15 px, iPad etwa 22 px Schrift).
+- Gehört ein Bereich im Screenshot zur Karte, wird er **gelb** markiert (siehe unten).
+  Dann braucht die Überschrift keinen Zusatz wie „Feld …“: Die Farbe stellt den Bezug her.
+- Mehrere Absätze: Fette Einleitungen (`<b>Beide als Anbieter:</b> …`) in eigenen `<p>`.
+  Der Abstand unter der Überschrift ist so groß wie zwischen den Absätzen.
+- Ein Hinweis gehört zu dem Schritt, in dem er gebraucht wird, nicht davor oder danach.
+
+## Screenshots aufnehmen (Browser-Fenster in der Claude-App)
+
+1. Die Seite im eingebauten Browser öffnen und das Fenster auf **1180 × 820** stellen
+   (Desktop-Ansicht von IServ).
+2. Personenbezogene Daten **nur in der Ansicht** ersetzen. Das ist eine lokale DOM-Änderung,
+   es wird nichts gespeichert:
+   ```js
+   window.__namen = () => { const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); let t;
+     while (t = w.nextNode()) t.nodeValue = t.nodeValue.replace(/echter Name/g, 'Max Mustermann'); };
+   ```
+   Genauso lassen sich Anzeigen anpassen, ohne echte Daten zu ändern
+   (z. B. andere Uhrzeiten in einer Spalte).
+3. Maus aus dem Bild nehmen (Hover-Effekte!), dann gekachelt aufnehmen: Die Seite wird
+   per CSS auf 2× vergrößert, und vier Viertel werden einzeln fotografiert
+   (Screenshot in voller Größe, ohne `scale`).
+   ```js
+   window.__tile=(qx,qy)=>{ const TW=innerWidth/2, TH=innerHeight/2; if(window.__s===undefined) window.__s=scrollY;
+     const s=window.__s; scrollTo(0,0); const h=document.documentElement; h.style.transformOrigin='0 0';
+     h.style.overflow='hidden'; h.style.transform=`translate(${-qx*TW*2}px, ${-(s+qy*TH)*2}px) scale(2)`; };
+   window.__untile=()=>{ const h=document.documentElement; h.style.transform=''; h.style.overflow='';
+     const s=window.__s||0; window.__s=undefined; scrollTo(0,s); };
+   ```
+   Reihenfolge: `__tile(0,0)` → Screenshot, `(1,0)`, `(0,1)`, `(1,1)`, dann `__untile()`.
+   Die Helfer nach jedem Seitenwechsel neu einfügen.
+4. Die Kacheln (je 1258 × 873) mit PIL zu 2516 × 1746 zusammensetzen und als
+   `werkzeuge/roh/<anleitung>/sN.png` ablegen. Der Ordner ist in `.gitignore`, denn
+   Roh-Screenshots können Namen enthalten.
+5. Einzelne Spalten oder Bereiche aus einer neueren Aufnahme lassen sich in ältere
+   Zustände einsetzen (z. B. geänderte Uhrzeiten in eine Aufnahme mit aufgeklappter Buchung).
+
+## Bilder erzeugen
+
+Markierungen und Fokus kommen in eine Konfigurationsdatei, zum Beispiel
+`werkzeuge/schrittbilder/elternsprechtage.json`. Dann:
+
+```bash
+python3 -I werkzeuge/schrittbilder.py werkzeuge/schrittbilder/elternsprechtage.json
+```
+
+- **Grün** (`mark`): hier tippen bzw. das ist gemeint. **Gelb** (`gelb`): gehört zur gelben
+  Hinweiskarte.
+- Das Werkzeug gibt `width`, `height` und `data-focus` fürs `<img>` aus.
+- Die Bilder werden nicht verkleinert (JPEG-Qualität 78).
+
+## Prüfen, bevor es online geht
+
+- Lokal: `python3 -m http.server 8765`. Danach iPhone mini (375 × 629) und iPad (834 × 1194)
+  Schritt für Schritt durchgehen, auch rückwärts und durch Antippen der Teilschritte.
+- Keine Konsolenfehler, alle Bilder geladen. Der lokale Server bricht bei vielen
+  gleichzeitigen Anfragen manchmal ab; dann einfach neu laden.
+- Fokus: Sind alle Markierungen ganz zu sehen? Nichts verdeckt? Kein Springen beim Wechsel?
+- Textbereich: ist er nicht höher als beim höchsten bisherigen Schritt?
+- Andere Anleitungen kurz gegenprüfen, wenn `pager.js`, `focus-img.js` oder `style.css`
+  geändert wurden.
