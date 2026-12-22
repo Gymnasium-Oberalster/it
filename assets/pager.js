@@ -116,6 +116,9 @@
     var f = folgeVon(slide);
     if (!f) return;
     var teil = f.bilder[k].getAttribute("data-teil");
+    // gleiche Seite, anderer Ausschnitt: hinscrollen statt nur überblenden
+    var vorher = f.bilder.filter(function (b) { return b.classList.contains("aktiv"); })[0];
+    if (vorher && slide.classList.contains("bereit")) window.GOA_FOCUS.gleite(vorher, f.bilder[k]);
     // das neue Bild blendet über dem bisherigen ein; das bleibt so lange darunter stehen
     f.bilder.forEach(function (b, j) {
       if (j === k) { b.classList.remove("war"); b.classList.add("aktiv"); return; }

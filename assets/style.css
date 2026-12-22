@@ -697,13 +697,14 @@ a.tile:focus-visible {
 .slide-media[data-folge] img[data-teil] { opacity: 0; z-index: 0; }
 .slide-media[data-folge] img[data-teil].war { opacity: 1; z-index: 0; }
 .slide-media[data-folge] img[data-teil].aktiv { opacity: 1; z-index: 1; }
+.slide-media[data-folge] .media-notes { z-index: 2; }
 .slide.mit-folge .sub-steps li { cursor: pointer; border-radius: 8px; transition: opacity 0.3s ease; }
 .slide.mit-folge .sub-steps li:not(.jetzt) { opacity: 0.5; }
 .slide.mit-folge .sub-steps li.jetzt .letter { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok-line) 35%, transparent); }
 .slide.mit-folge .sub-steps li:focus-visible { outline: 2px solid var(--ok-line); outline-offset: 2px; }
 .folge-nochmal {
   position: absolute;
-  right: 10px;
+  left: 10px;
   bottom: 10px;
   z-index: 3;
   width: 40px;

@@ -49,14 +49,21 @@
       var xs = lageIn(W, k[0], k[2], b[0], b[2]), ys = lageIn(H, k[1], k[3], b[1], b[3]);
       return { s: sb, x: xs + o[0] * sb, y: ys + o[1] * sb };
     }
-    var f = zahlen(img, "data-focus");
-    var fx = f[0], fy = f[1], fw = f[2], fh = f[3];
-
     if (zustand === "uebersicht") {
       // ganzer Screenshot, mittig – bei jedem Schritt gleich, damit das Überblenden ruhig ist
       var u = Math.min(W / iw, H / ih);
       return { s: u, x: (W - iw * u) / 2, y: (H - ih * u) / 2 };
     }
+    return fokusLage(img, zahlen(img, "data-focus"));
+  }
+
+  // Lage für einen Fokus f = [x, y, b, h] (Pixel dieses Bildes)
+  function fokusLage(img, f) {
+    var rahmen = img.parentElement;
+    var W = rahmen.clientWidth, H = rahmen.clientHeight;
+    var iw = img.naturalWidth, ih = img.naturalHeight;
+    if (!W || !H || !iw || !ih) return null;
+    var fx = f[0], fy = f[1], fw = f[2], fh = f[3];
     var fuellen = Math.max(W / iw, H / ih);            // kleinster Zoom ohne leere Ränder
     var s = Math.min(W / fw, H / fh);                  // größter Zoom mit ganzem Fokus
     if (!ganz) s = Math.max(s, fuellen);               // randlos, Fokus notfalls beschnitten
@@ -68,6 +75,8 @@
     return { s: s, x: achse(W, iw, fx, fw), y: achse(H, ih, fy, fh) };
   }
 
+  function transform(l) { return "translate(" + l.x + "px, " + l.y + "px) scale(" + l.s + ")"; }
+
   function zeige(img, zustand, animiert) {
     var l = lage(img, zustand);
     if (!l) return;
@@ -76,7 +85,7 @@
     img.style.transition = animiert && !ruhig
       ? "transform 0.6s cubic-bezier(0.45, 0, 0.2, 1)" + blende
       : (ruhig ? "none" : "opacity 0.45s ease");
-    img.style.transform = "translate(" + l.x + "px, " + l.y + "px) scale(" + l.s + ")";
+    img.style.transform = transform(l);
     img.setAttribute("data-zustand", zustand);
   }
 
@@ -137,6 +146,33 @@
         if (imgs[i].naturalWidth) zeige(imgs[i], "bereich", animiert);
         else imgs[i].setAttribute("data-zustand", "bereich");
       }
+    },
+    // Bildfolge: vom Fokus des alten zum Fokus des neuen Bildes „scrollen“, wenn beide
+    // dieselbe Seite zeigen (gleiches data-basis). Das neue Bild startet deckungsgleich an
+    // der alten Stelle, beide gleiten gemeinsam weiter. Vor dem Umschalten der Sichtbarkeit
+    // aufrufen. Gibt false zurück, wenn nicht geglitten wird.
+    gleite: function (alt, neu) {
+      if (ruhig || !alt || !neu || alt === neu || !alt.naturalWidth || !neu.naturalWidth) return false;
+      if (alt.getAttribute("data-basis") !== neu.getAttribute("data-basis")) return false;
+      var fa = zahlen(alt, "data-focus"), fn = zahlen(neu, "data-focus");
+      if (fa.join() === fn.join() && versatz(alt).join() === versatz(neu).join()) return false;
+      var oa = versatz(alt), on = versatz(neu);
+      function umrechnen(f, von, nach) { return [f[0] + von[0] - nach[0], f[1] + von[1] - nach[1], f[2], f[3]]; }
+      var start = fokusLage(neu, umrechnen(fa, oa, on));
+      var zielNeu = fokusLage(neu, fn), zielAlt = fokusLage(alt, umrechnen(fn, on, oa));
+      if (!start || !zielNeu || !zielAlt) return false;
+      neu.style.transition = "none";
+      neu.style.transform = transform(start);
+      void neu.offsetWidth;
+      var t = "transform 0.8s cubic-bezier(0.45, 0, 0.2, 1), opacity 0.45s ease";
+      neu.style.transition = t;
+      alt.style.transition = t;
+      neu.style.transform = transform(zielNeu);
+      alt.style.transform = transform(zielAlt);
+      neu.setAttribute("data-zustand", "fokus");
+      // das alte Bild danach unsichtbar wieder an seinen eigenen Fokus setzen
+      setTimeout(function () { if (!alt.classList.contains("aktiv")) zeige(alt, "fokus", false); }, 900);
+      return true;
     },
     // alle Fokus-Bilder eines Schritts umschalten
     setze: function (bereich, zustand, animiert) {
