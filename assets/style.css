@@ -712,48 +712,6 @@ a.tile:focus-visible {
 .slide.mit-folge .sub-steps li:not(.jetzt) { opacity: 0.5; }
 .slide.mit-folge .sub-steps li.jetzt .letter { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok-line) 35%, transparent); }
 .slide.mit-folge .sub-steps li:focus-visible { outline: 2px solid var(--ok-line); outline-offset: 2px; }
-.folge-nochmal {
-  position: absolute;
-  left: 10px;
-  bottom: 10px;
-  z-index: 3;
-  width: 40px;
-  height: 40px;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(20, 24, 32, 0.62);
-  color: #fff;
-  font-size: 22px;
-  line-height: 40px;
-  cursor: pointer;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.3s ease;
-}
-.slide.bereit .slide-media.am-ende .folge-nochmal { opacity: 1; pointer-events: auto; }
-.folge-zeit {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 3;
-  height: 5px;
-  background: rgba(20, 24, 32, 0.14);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-  pointer-events: none;
-}
-.folge-zeit.laeuft { opacity: 1; }
-.folge-zeit i {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: 0 0;
-}
-@media (prefers-reduced-motion: reduce) {
-  .folge-nochmal { display: none; }
-}
 
 /* Viele Schritte auf schmalen Geräten: Knöpfe und Punkte kompakter */
 @media (max-width: 420px) {

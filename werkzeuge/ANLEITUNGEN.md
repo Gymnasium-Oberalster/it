@@ -83,14 +83,15 @@ für sich.
 <ol class="sub-steps"><li data-teil="a">…</li><li data-teil="b">…</li>…</ol>
 ```
 
-- Die Folge läuft nach dem Hineinzoomen einmal durch: 2,2 s je Bild, unten läuft ein
-  Zeitbalken. Danach bleibt das letzte Bild stehen, und ↻ spielt sie erneut ab.
-  Tippen auf einen Buchstaben zeigt dessen Bild.
+- **Kein automatisches Abspielen:** Die Anleitung wird beim Tun benutzt, jede Ansicht
+  entspricht einer Handlung. Weiter, Wischen und Pfeiltasten gehen Teilschritt für
+  Teilschritt, Zurück ebenso rückwärts. Kommt man von hinten in einen Schritt, landet man
+  beim letzten Teilschritt. „Fertig“ erscheint erst beim letzten Teilschritt des letzten
+  Schritts. Tippen auf einen Buchstaben springt direkt dorthin.
 - **Gleiche Seite** (gleiche Basis, anderer Fokus): Der Wechsel „scrollt“ zum neuen Ausschnitt.
 - **Andere Seite:** `data-neue-seite` an das Bild der neuen Seite. Dann wird herausgezoomt,
   überblendet und hineingezoomt, wie beim Blättern zwischen Schritten.
 - **Hinweiskarte nur bei einem Teilschritt:** `data-teil` an die `.media-notes`.
-- Bei „Bewegung reduzieren“ wird nicht automatisch abgespielt.
 
 ## Hinweiskarten
 
@@ -155,7 +156,8 @@ python3 -I werkzeuge/schrittbilder.py werkzeuge/schrittbilder/elternsprechtage.j
 ## Prüfen, bevor es online geht
 
 - Lokal: `python3 -m http.server 8765`. Danach iPhone mini (375 × 629) und iPad (834 × 1194)
-  Schritt für Schritt durchgehen, auch rückwärts und durch Antippen der Teilschritte.
+  Teilschritt für Teilschritt vorwärts und rückwärts durchgehen, auch durch Antippen der
+  Buchstaben.
 - Keine Konsolenfehler, alle Bilder geladen. Der lokale Server bricht bei vielen
   gleichzeitigen Anfragen manchmal ab; dann einfach neu laden.
 - Fokus: Sind alle Markierungen ganz zu sehen? Nichts verdeckt? Kein Springen beim Wechsel?

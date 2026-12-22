@@ -11,13 +11,11 @@
  *                        auf den neuen Fokus hineinzoomen. Wischen löst denselben Wechsel aus.
  *
  * Bildfolge (nur Zoom-Wechsel): <div class="slide-media shot" data-folge> mit mehreren
- * <img data-focus data-teil="a|b|…">, dazu Teilschritte <li data-teil="a|b|…">. Beim Ankommen
- * läuft die Folge einmal durch und bleibt beim letzten Bild stehen; der passende Teilschritt
- * ist hervorgehoben. Tippen auf einen Teilschritt zeigt dessen Bild, ↻ spielt erneut ab.
- * Gleiche Seite, anderer Fokus: es wird hingescrollt; data-neue-seite am Bild: nur überblenden.
- * <div class="media-notes" data-teil="b"> erscheint nur bei Bild b. Ein Balken am unteren
- * Bildrand zeigt, wie lange das aktuelle Bild noch stehen bleibt. Bei reduzierter Bewegung
- * kein Abspielen.
+ * <img data-focus data-teil="a|b|…">, dazu Teilschritte <li data-teil="a|b|…">. Weiter, Zurück,
+ * Wischen und Pfeiltasten gehen Teilschritt für Teilschritt; rückwärts landet man im vorigen
+ * Schritt beim letzten Teilschritt. Tippen auf einen Teilschritt springt direkt dorthin.
+ * Gleiche Seite, anderer Fokus: es wird hingescrollt; data-neue-seite am Bild: herauszoomen,
+ * überblenden, hineinzoomen. <div class="media-notes" data-teil="b"> erscheint nur bei Bild b.
  *
  * Optional: data-done-href / data-done-label am #slides für Ziel und Text des letzten Knopfs,
  * data-next-label an einer .slide für einen eigenen Text des Weiter-Knopfs.
@@ -85,11 +83,7 @@
   // Knöpfe, Punkte, Adresse – sofort, damit die Bedienung ohne Verzögerung reagiert
   function setze(i) {
     index = i;
-    var letzter = i === slides.length - 1;
-    prev.disabled = i === 0;
-    nextLabel.textContent = letzter ? fertigLabel : slides[i].getAttribute("data-next-label") || "Weiter";
-    next.setAttribute("href", letzter ? fertigHref || root : "#" + slides[i + 1].id);
-    next.classList.toggle("done", letzter);
+    knoepfe();
     dots.forEach(function (d, k) {
       d.classList.toggle("active", k === i);
       if (k === i) d.setAttribute("aria-current", "step"); else d.removeAttribute("aria-current");
@@ -100,10 +94,28 @@
     }
   }
 
+  // Zurück/Weiter: Teilschritte einer Bildfolge zählen mit; „Fertig“ erst ganz am Ende
+  function teilVon(slide) {
+    var f = zoomModus && folgeVon(slide);
+    return f ? { k: slide._teil || 0, n: f.bilder.length } : { k: 0, n: 1 };
+  }
+  function ganzAmEnde() {
+    var t = teilVon(slides[index]);
+    return index === slides.length - 1 && t.k === t.n - 1;
+  }
+  function knoepfe() {
+    var i = index, t = teilVon(slides[i]);
+    var ende = ganzAmEnde(), letzterTeil = t.k === t.n - 1;
+    prev.disabled = i === 0 && t.k === 0;
+    nextLabel.textContent = ende ? fertigLabel
+      : (letzterTeil && slides[i].getAttribute("data-next-label")) || "Weiter";
+    next.setAttribute("href", ende ? fertigHref || root
+      : "#" + (letzterTeil ? slides[i + 1] : slides[i]).id);
+    next.classList.toggle("done", ende);
+  }
+
   // ---------- Bildfolge ----------
-  var FOLGE_MS = 2200;   // Standzeit je Bild
   var FOLGE_BLENDE_MS = 450; // Überblenden der Bilder (opacity in focus-img.js)
-  var folgeTimer = 0;
 
   function folgeVon(slide) {
     var media = slide.querySelector("[data-folge]");
@@ -112,24 +124,24 @@
       media: media,
       bilder: Array.prototype.slice.call(media.querySelectorAll("img[data-teil]")),
       teile: Array.prototype.slice.call(slide.querySelectorAll("li[data-teil]")),
-      knopf: media.querySelector(".folge-nochmal"),
-      balken: media.querySelector(".folge-zeit")
     };
   }
 
   // Wechsel auf eine andere Seite (data-neue-seite an einem der beiden Bilder)
   function seitenwechsel(a, b) { return a.hasAttribute("data-neue-seite") || b.hasAttribute("data-neue-seite"); }
 
-  // Zeigt Bild k der Folge. Gibt zurück, wie lange der Übergang dauert (ms).
+  // Zeigt Bild k der Folge (k < 0: letztes Bild)
   function folgeZeige(slide, k) {
     var f = folgeVon(slide);
-    if (!f) return 0;
+    if (!f) return;
+    if (k < 0) k = f.bilder.length - 1;
+    slide._teil = k;
+    if (slide === slides[index]) knoepfe();
     var neu = f.bilder[k], teil = neu.getAttribute("data-teil");
     var vorher = f.bilder.filter(function (b) { return b.classList.contains("aktiv"); })[0];
     var bereit = slide.classList.contains("bereit");
     var nr = slide._folgeNr = (slide._folgeNr || 0) + 1;   // neuer Wechsel bricht alten ab
     f.teile.forEach(function (li) { li.classList.toggle("jetzt", li.getAttribute("data-teil") === teil); });
-    f.media.classList.toggle("am-ende", k === f.bilder.length - 1);
 
     function umschalten() {
       // das neue Bild blendet über dem bisherigen ein; das bleibt so lange darunter stehen
@@ -160,52 +172,12 @@
           if (slide._folgeNr === nr) F.zeigeBild(neu, "fokus", true);
         }, FOLGE_BLENDE_MS);
       }, ZOOM_MS);
-      return ZOOM_MS + FOLGE_BLENDE_MS + ZOOM_MS;
+      return;
     }
 
     // gleiche Seite, anderer Ausschnitt: hinscrollen statt nur überblenden
     if (vorher && bereit) window.GOA_FOCUS.gleite(vorher, neu);
     umschalten();
-    return 0;
-  }
-
-  // Zeitbalken am unteren Bildrand: läuft in ms voll, solange das Bild stehen bleibt
-  function balkenStart(f, ms) {
-    if (!f.balken) return;
-    var b = f.balken.firstChild;
-    b.style.transition = "none";
-    b.style.transform = "scaleX(0)";
-    void b.offsetWidth;
-    b.style.transition = "transform " + ms + "ms linear";
-    b.style.transform = "scaleX(1)";
-    f.balken.classList.add("laeuft");
-  }
-  function balkenAus() {
-    Array.prototype.forEach.call(document.querySelectorAll(".folge-zeit.laeuft"), function (z) {
-      z.classList.remove("laeuft");
-    });
-  }
-
-  function folgeStopp() { clearTimeout(folgeTimer); balkenAus(); }
-
-  // von vorn: erstes Bild sofort, dann die übrigen nacheinander
-  function folgeAbspielen(slide, t) {
-    var f = folgeVon(slide);
-    if (!f) return;
-    folgeStopp();
-    folgeZeige(slide, 0);
-    if (ruhig) return;
-    var k = 0;
-    (function weiter(dauer) {
-      if (k >= f.bilder.length - 1) { balkenAus(); return; }
-      // nach einem Zoom-Übergang etwas länger stehen lassen
-      var ms = FOLGE_MS + Math.max(0, dauer - ZOOM_MS);
-      balkenStart(f, ms);
-      folgeTimer = setTimeout(function () {
-        if (t !== lauf) return;
-        weiter(folgeZeige(slide, ++k));
-      }, ms);
-    })(0);
   }
 
   if (zoomModus) {
@@ -218,7 +190,6 @@
         li.setAttribute("role", "button");
         li.setAttribute("tabindex", "0");
         function waehle() {
-          folgeStopp();
           var k = f.bilder.findIndex(function (b) { return b.getAttribute("data-teil") === li.getAttribute("data-teil"); });
           if (k >= 0) folgeZeige(slide, k);
         }
@@ -227,22 +198,6 @@
           if (e.key === "Enter" || e.key === " ") { e.preventDefault(); waehle(); }
         });
       });
-      if (!f.knopf) {
-        f.knopf = document.createElement("button");
-        f.knopf.type = "button";
-        f.knopf.className = "folge-nochmal";
-        f.knopf.setAttribute("aria-label", "Ablauf noch einmal zeigen");
-        f.knopf.textContent = "↻";
-        f.media.appendChild(f.knopf);
-      }
-      if (!f.balken && !ruhig) {
-        f.balken = document.createElement("div");
-        f.balken.className = "folge-zeit";
-        f.balken.setAttribute("aria-hidden", "true");
-        f.balken.appendChild(document.createElement("i"));
-        f.media.appendChild(f.balken);
-      }
-      f.knopf.addEventListener("click", function () { if (index === i) folgeAbspielen(slide, lauf); });
     });
   }
 
@@ -283,7 +238,6 @@
     slides[i].classList.remove("text-aus");          // Text blendet während des Zooms ein
     F.setze(slides[i], "fokus", true);
     setTimeout(function () { if (t === lauf) slides[i].classList.add("bereit"); }, ZOOM_MS * 0.7);
-    setTimeout(function () { if (t === lauf) folgeAbspielen(slides[i], t); }, ZOOM_MS);
   }
 
   // Gleicher Screenshot oder gleiche Oberfläche (data-basis): nur so weit herauszoomen,
@@ -320,12 +274,12 @@
     return { box: [x0, y0, x1 - x0, y1 - y0], klammer: [kx, ky, kw, kh] };
   }
 
-  function zoomWechsel(i, sofort) {
+  function zoomWechsel(i, sofort, teil) {
     var alt = index, t = ++lauf;
+    // Teilschritt vor dem Wechsel setzen: das Bild zoomt gleich richtig hinein
+    if (alt !== i && folgeVon(slides[i])) { index = i; folgeZeige(slides[i], teil || 0); }
     setze(i);
     var F = window.GOA_FOCUS;
-    folgeStopp();
-    if (alt !== i && folgeVon(slides[i])) folgeZeige(slides[i], 0);
     if (sofort || alt === i) {
       sichtbar(i);
       setTimeout(function () { if (t === lauf) hineinzoomen(i, t); }, sofort ? 350 : 0);
@@ -371,7 +325,7 @@
       if (x0 === null) return;
       var dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
       x0 = null;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) gehe(index + (dx < 0 ? 1 : -1));
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) (dx < 0 ? vor : zurueck)();
     }, { passive: true });
   }
 
@@ -406,20 +360,32 @@
   }
 
   // ---------- gemeinsam ----------
-  function gehe(i, sofort) {
+  function gehe(i, sofort, teil) {
     i = Math.max(0, Math.min(slides.length - 1, i));
-    if (zoomModus) zoomWechsel(i, sofort);
+    if (zoomModus) zoomWechsel(i, sofort, teil);
     else blaettern(i, sofort);
   }
 
-  prev.addEventListener("click", function () { gehe(index - 1); });
+  // ein Teilschritt bzw. Schritt weiter oder zurück
+  function vor() {
+    var t = teilVon(slides[index]);
+    if (t.k < t.n - 1) folgeZeige(slides[index], t.k + 1);
+    else if (index < slides.length - 1) gehe(index + 1);
+  }
+  function zurueck() {
+    var t = teilVon(slides[index]);
+    if (t.k > 0) folgeZeige(slides[index], t.k - 1);
+    else if (index > 0) gehe(index - 1, false, -1);
+  }
+
+  prev.addEventListener("click", zurueck);
   next.addEventListener("click", function (e) {
-    if (index < slides.length - 1) { e.preventDefault(); gehe(index + 1); }
+    if (!ganzAmEnde()) { e.preventDefault(); vor(); }
   });
 
   document.addEventListener("keydown", function (e) {
-    if (e.key === "ArrowRight") gehe(index + 1);
-    if (e.key === "ArrowLeft") gehe(index - 1);
+    if (e.key === "ArrowRight") vor();
+    if (e.key === "ArrowLeft") zurueck();
   });
 
   // nach Drehen / Größenänderung auf dem aktuellen Schritt bleiben
