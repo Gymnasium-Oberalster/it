@@ -182,6 +182,9 @@ python3 -I werkzeuge/schrittbilder.py werkzeuge/schrittbilder/elternsprechtage.j
 - Lokal: `python3 -m http.server 8765`. Danach iPhone mini (375 × 629) und iPad (834 × 1194)
   Teilschritt für Teilschritt vorwärts und rückwärts durchgehen, auch durch Antippen der
   Buchstaben.
+- Speicher: Safari auf dem iPhone bricht bei zu vielen großen Bildern ab. `pager.js` hält nur
+  das aktuelle Bild und seine Nachbarn in der Darstellung (Klasse `fern` für alle anderen).
+  Entpackt braucht ein Bild Breite × Höhe × 4 Byte; einzelne Bilder unter etwa 35 MB halten.
 - Keine Konsolenfehler, alle Bilder geladen. Der lokale Server bricht bei vielen
   gleichzeitigen Anfragen manchmal ab; dann einfach neu laden.
 - Fokus: Sind alle Markierungen ganz zu sehen? Nichts verdeckt? Kein Springen beim Wechsel?

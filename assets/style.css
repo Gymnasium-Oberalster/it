@@ -776,6 +776,7 @@ a.tile:focus-visible {
   max-width: none;
   object-fit: cover;
 }
+.slide-media.shot img.fern { display: none; }   /* pager.js: gerade nicht gebraucht, spart Speicher */
 .media-notes.top { bottom: auto; top: 10px; }
 
 /* Bildfolge (pager.js, data-folge): mehrere Bilder übereinander, das aktive ist sichtbar */

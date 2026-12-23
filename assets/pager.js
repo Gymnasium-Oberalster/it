@@ -50,6 +50,26 @@
     box.querySelectorAll("img").forEach(function (img) { img.loading = "eager"; });
   }
 
+  // Speicher: Ein Screenshot belegt entpackt bis zu 33 MB, alle zusammen brachten Safari auf
+  // dem iPhone zum Absturz. In der Darstellung bleiben deshalb nur das aktuelle Bild, seine
+  // Nachbarn und was beim Wechsel noch zu sehen ist; der Rest ist "fern" (display: none).
+  // Geladen (als kleine JPEG-Datei) sind trotzdem alle, damit kein Wechsel aufs Netz wartet.
+  var alleBilder = zoomModus ? Array.prototype.slice.call(box.querySelectorAll("img[data-focus]")) : [];
+  var naheTimer = 0;
+  function naheBilder(aufraeumen) {
+    if (!zoomModus) return;
+    var slide = slides[index], f = folgeVon(slide);
+    var pos = alleBilder.indexOf(f ? f.bilder[slide._teil || 0] : window.GOA_FOCUS.hauptbild(slide));
+    alleBilder.forEach(function (img, k) {
+      var s = img.closest(".slide");
+      var zuSehen = (s.classList.contains("active") || s.classList.contains("geht")) &&
+        (!img.hasAttribute("data-teil") || img.classList.contains("aktiv") || img.classList.contains("war"));
+      img.classList.toggle("fern", Math.abs(k - pos) > 1 && !zuSehen);
+    });
+    clearTimeout(naheTimer);   // nach dem Wechsel auch das verlassene Bild freigeben
+    if (!aufraeumen) naheTimer = setTimeout(function () { naheBilder(true); }, 2500);
+  }
+
   // Zoom-Wechsel: Der Textbereich ist so hoch wie der Text des aktuellen Schritts; seine
   // Oberkante gleitet beim Hineinzoomen an die neue Stelle. Alle Schritte teilen dieselbe
   // Höhe (--text-h), damit beim Überblenden nichts springt. Bei Bildfolgen zählt der höchste
@@ -169,6 +189,7 @@
   function setze(i) {
     index = i;
     knoepfe();
+    naheBilder();
     dots.forEach(function (d, k) {
       d.classList.toggle("active", k === i);
       if (k === i) d.setAttribute("aria-current", "step"); else d.removeAttribute("aria-current");
@@ -252,7 +273,8 @@
     if (!f) return;
     if (k < 0) k = f.bilder.length - 1;
     slide._teil = k;
-    if (slide === slides[index]) knoepfe();
+    var warFern = f.bilder[k].classList.contains("fern");
+    if (slide === slides[index]) { knoepfe(); naheBilder(); }
     var neu = f.bilder[k], teil = neu.getAttribute("data-teil");
     var vorher = f.bilder.filter(function (b) { return b.classList.contains("aktiv"); })[0];
     var bereit = slide.classList.contains("bereit");
@@ -294,8 +316,14 @@
     }
 
     // gleiche Seite, anderer Ausschnitt: hinscrollen statt nur überblenden
-    if (vorher && bereit) window.GOA_FOCUS.gleite(vorher, neu);
-    umschalten();
+    function hin() {
+      if (slide._folgeNr !== nr) return;
+      if (vorher && bereit) window.GOA_FOCUS.gleite(vorher, neu);
+      umschalten();
+    }
+    // Sprung über Teilschritte hinweg: das Bild erst entpacken, sonst blitzt es leer auf
+    if (warFern && vorher && bereit && neu.decode) neu.decode().then(hin, hin);
+    else hin();
   }
 
   if (zoomModus) {
