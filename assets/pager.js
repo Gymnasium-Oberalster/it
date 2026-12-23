@@ -18,6 +18,9 @@
  * Gleiche Seite, anderer Fokus: es wird hingescrollt; data-neue-seite am Bild: herauszoomen,
  * überblenden, hineinzoomen. <div class="media-notes" data-teil="b"> erscheint nur bei Bild b.
  *
+ * Textbereich (Zoom-Wechsel): so hoch wie der Text des Schritts, die Kante gleitet mit.
+ * Punkte: Darüberfahren oder mit dem Daumen ziehen zeigt Nummer und Überschrift (.phase).
+ *
  * Optional: data-done-href / data-done-label am #slides für Ziel und Text des letzten Knopfs,
  * data-next-label an einer .slide für einen eigenen Text des Weiter-Knopfs.
  */
@@ -47,40 +50,120 @@
     box.querySelectorAll("img").forEach(function (img) { img.loading = "eager"; });
   }
 
-  // <div id="slides" data-gleiche-hoehe>: alle Textfelder so hoch wie das höchste,
-  // damit die Bildfläche bei jedem Schritt gleich groß ist (ruhiger Wechsel, wenn alle
-  // Schritte denselben Screenshot zeigen)
-  function hoehenAngleichen() {
-    if (!box.hasAttribute("data-gleiche-hoehe")) return;
-    var texte = Array.prototype.slice.call(box.querySelectorAll(".slide-text"));
-    texte.forEach(function (t) { t.style.minHeight = ""; });
-    var max = 0;
-    texte.forEach(function (t) { max = Math.max(max, t.offsetHeight); });
-    texte.forEach(function (t) { t.style.minHeight = max + "px"; });
-    window.dispatchEvent(new Event("resize")); // focus-img.js rechnet die Bildlage neu
-  }
-  if (box.hasAttribute("data-gleiche-hoehe")) {
-    hoehenAngleichen();
-    var hoehePlan = 0;
-    window.addEventListener("resize", function (e) {
-      if (!e.isTrusted) return;
-      clearTimeout(hoehePlan);
-      hoehePlan = setTimeout(hoehenAngleichen, 120);
+  // Zoom-Wechsel: Der Textbereich ist so hoch wie der Text des aktuellen Schritts; seine
+  // Oberkante gleitet beim Hineinzoomen an die neue Stelle. Alle Schritte teilen dieselbe
+  // Höhe (--text-h), damit beim Überblenden nichts springt. Bei Bildfolgen zählt der höchste
+  // Teilschritt: Innerhalb eines Schritts bleibt die Kante ruhig.
+  function textHoehe(slide) {
+    // am Inhalt messen, nicht an .slide-text: dessen Höhe ist vielleicht gerade in Bewegung
+    var inhalt = slide.querySelector(".step-text");
+    var stil = getComputedStyle(inhalt.parentElement);
+    var teile = Array.prototype.slice.call(slide.querySelectorAll("li[data-teil]"));
+    var jetzt = teile.filter(function (li) { return li.classList.contains("jetzt"); })[0];
+    function markiere(li) { teile.forEach(function (x) { x.classList.toggle("jetzt", x === li); }); }
+    var h = 0;
+    (teile.length ? teile : [null]).forEach(function (li) {
+      if (li) markiere(li);
+      h = Math.max(h, inhalt.offsetHeight);
     });
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(hoehenAngleichen);
+    if (teile.length) markiere(jetzt);
+    return h + parseFloat(stil.paddingTop) + parseFloat(stil.paddingBottom);
+  }
+  function kante(i, animiert) {
+    var h = textHoehe(slides[i]);
+    if (!animiert) box.classList.add("kante-sofort");
+    box.style.setProperty("--text-h", h + "px");
+    slides.forEach(function (s) {
+      var media = s.querySelector(".slide-media");
+      // 170: Mindesthöhe der Bildfläche aus der CSS
+      media._zielH = Math.max(170, s.querySelector(".slide-card").clientHeight - h);
+    });
+    if (!animiert) {
+      window.GOA_FOCUS.neu();
+      void box.offsetHeight;
+      box.classList.remove("kante-sofort");
+    }
+  }
+  if (zoomModus) {
+    window.addEventListener("resize", function () { kante(index, false); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { kante(index, false); });
   }
 
   // Punkte (bei vielen Schritten schmaler, damit die Leiste auf kleine iPhones passt)
   if (slides.length > 8) dotsBox.classList.add("viele");
+  var titel = slides.map(function (s) {
+    var p = s.querySelector(".phase");
+    return p ? p.textContent.trim() : "";
+  });
+  var gewischt = 0;   // Zeitpunkt der letzten Fingerauswahl (der Klick danach zählt nicht doppelt)
   var dots = slides.map(function (s, i) {
     var b = document.createElement("button");
     b.type = "button";
     b.className = "pager-dot";
-    b.setAttribute("aria-label", "Schritt " + (i + 1));
-    b.addEventListener("click", function () { gehe(i); });
+    b.setAttribute("aria-label", "Schritt " + (i + 1) + (titel[i] ? ": " + titel[i] : ""));
+    b.addEventListener("click", function () { if (Date.now() - gewischt > 500) gehe(i); });
+    b.addEventListener("focus", function () { if (b.matches(":focus-visible")) vorschau(i); });
+    b.addEventListener("blur", function () { vorschau(-1); });
     dotsBox.appendChild(b);
     return b;
   });
+
+  // Vorschau über den Punkten: Mit der Maus darüberfahren oder den Daumen über die Leiste
+  // ziehen zeigt Nummer und Überschrift; Loslassen öffnet den Schritt. Wer den Daumen weit
+  // nach oben wegzieht, bricht ab.
+  var blase = document.createElement("div");
+  blase.className = "pager-blase";
+  blase.setAttribute("aria-hidden", "true");
+  blase.innerHTML = '<span class="nr"></span><span class="titel"></span>';
+  dotsBox.appendChild(blase);
+  var gezeigt = -1;
+  function vorschau(i) {
+    if (i === gezeigt) return;
+    gezeigt = i;
+    dots.forEach(function (d, k) { d.classList.toggle("nah", k === i); });
+    blase.classList.toggle("sichtbar", i >= 0);
+    if (i < 0) return;
+    blase.firstChild.textContent = i + 1;
+    blase.lastChild.textContent = titel[i];
+    // mittig über dem Punkt, aber nie über den Bildschirmrand hinaus
+    var leiste = dotsBox.getBoundingClientRect(), punkt = dots[i].getBoundingClientRect();
+    var halb = blase.offsetWidth / 2, mitte = punkt.left + punkt.width / 2;
+    mitte = Math.max(10 + halb, Math.min(document.documentElement.clientWidth - 10 - halb, mitte));
+    blase.style.left = mitte - halb - leiste.left + "px";
+  }
+  function punktBei(x) {
+    var best = 0, abstand = Infinity;
+    dots.forEach(function (d, k) {
+      var r = d.getBoundingClientRect(), a = Math.abs(x - (r.left + r.width / 2));
+      if (a < abstand) { abstand = a; best = k; }
+    });
+    return best;
+  }
+  var finger = null;
+  dotsBox.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "mouse") return;
+    finger = e.pointerId;
+    try { dotsBox.setPointerCapture(finger); } catch (err) {}
+    vorschau(punktBei(e.clientX));
+  });
+  dotsBox.addEventListener("pointermove", function (e) {
+    if (e.pointerType !== "mouse" && e.pointerId !== finger) return;
+    var weg = dotsBox.getBoundingClientRect().top - e.clientY > 90;
+    var i = weg ? -1 : punktBei(e.clientX);
+    // kurzes Ticken bei jedem neuen Punkt – Android; Safari auf iOS bietet das nicht an
+    if (i !== gezeigt && i >= 0 && finger !== null && navigator.vibrate) navigator.vibrate(8);
+    vorschau(i);
+  });
+  dotsBox.addEventListener("pointerup", function (e) {
+    if (e.pointerId !== finger) return;
+    var i = gezeigt;
+    finger = null;
+    gewischt = Date.now();
+    if (i >= 0 && i !== index) gehe(i);
+    setTimeout(function () { if (finger === null) vorschau(-1); }, 350);
+  });
+  dotsBox.addEventListener("pointercancel", function () { finger = null; vorschau(-1); });
+  dotsBox.addEventListener("pointerleave", function () { if (finger === null) vorschau(-1); });
 
   // Knöpfe, Punkte, Adresse – sofort, damit die Bedienung ohne Verzögerung reagiert
   function setze(i) {
@@ -140,6 +223,29 @@
   // Wechsel auf eine andere Seite (data-neue-seite an einem der beiden Bilder)
   function seitenwechsel(a, b) { return a.hasAttribute("data-neue-seite") || b.hasAttribute("data-neue-seite"); }
 
+  // Der aktuelle Teilschritt steht größer da als die anderen. Buchstaben und Texte gleiten
+  // von ihrer alten Lage und Größe in die neue, statt umzuspringen.
+  function weich(teile, animiert, aendere) {
+    var stuecke = [];
+    if (animiert && !ruhig) teile.forEach(function (li) {
+      Array.prototype.forEach.call(li.children, function (el) {
+        stuecke.push({ el: el, r: el.getBoundingClientRect(), g: parseFloat(getComputedStyle(el).fontSize) });
+      });
+    });
+    aendere();
+    stuecke.forEach(function (st) {
+      if (!st.el.animate) return;
+      if (st.el._lauf) st.el._lauf.cancel();
+      var r = st.el.getBoundingClientRect(), g = parseFloat(getComputedStyle(st.el).fontSize);
+      var dx = st.r.left - r.left, dy = st.r.top - r.top;
+      if (g === st.g && Math.abs(dy) < 0.5 && Math.abs(dx) < 0.5) return;
+      st.el._lauf = st.el.animate([
+        { transformOrigin: "0 0", transform: "translate(" + dx + "px, " + dy + "px) scale(" + st.g / g + ")" },
+        { transformOrigin: "0 0", transform: "none" }
+      ], { duration: 450, easing: "cubic-bezier(0.45, 0, 0.2, 1)" });
+    });
+  }
+
   // Zeigt Bild k der Folge (k < 0: letztes Bild)
   function folgeZeige(slide, k) {
     var f = folgeVon(slide);
@@ -151,7 +257,9 @@
     var vorher = f.bilder.filter(function (b) { return b.classList.contains("aktiv"); })[0];
     var bereit = slide.classList.contains("bereit");
     var nr = slide._folgeNr = (slide._folgeNr || 0) + 1;   // neuer Wechsel bricht alten ab
-    f.teile.forEach(function (li) { li.classList.toggle("jetzt", li.getAttribute("data-teil") === teil); });
+    weich(f.teile, bereit && vorher !== neu, function () {
+      f.teile.forEach(function (li) { li.classList.toggle("jetzt", li.getAttribute("data-teil") === teil); });
+    });
 
     function umschalten() {
       // das neue Bild blendet über dem bisherigen ein; das bleibt so lange darunter stehen
@@ -245,7 +353,8 @@
   // "bereit" zeigt die Hinweisboxen (erst, wenn der Zoom angekommen ist)
   function hineinzoomen(i, t) {
     var F = window.GOA_FOCUS;
-    slides[i].classList.remove("text-aus");          // Text blendet während des Zooms ein
+    slides[i].classList.remove("text-aus");          // Text blendet während des Zooms ein,
+    kante(i, true);                                  // seine Oberkante gleitet mit
     F.setze(slides[i], "fokus", true);
     setTimeout(function () { if (t === lauf) slides[i].classList.add("bereit"); }, ZOOM_MS * 0.7);
   }
@@ -291,6 +400,7 @@
     setze(i);
     var F = window.GOA_FOCUS;
     if (sofort || alt === i) {
+      if (sofort) kante(i, false);
       sichtbar(i);
       setTimeout(function () { if (t === lauf) hineinzoomen(i, t); }, sofort ? 350 : 0);
       return;

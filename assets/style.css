@@ -22,6 +22,11 @@
   --warn-line: #f5b301;
   --stop-bg: #ffe6e6;
   --stop-line: #ff3b30;
+  /* Hinweiskarten: gelb = wichtig für dich (warn), orangerot = wichtig für alle, violett = kommt später */
+  --alle-bg: #ffe6dd;
+  --alle-line: #f2542d;
+  --folgt-bg: #f0e7ff;
+  --folgt-line: #8b5cf6;
 
   --radius: 22px;
   --gutter: 16px;
@@ -47,6 +52,8 @@
     --ok-bg: #142b1d;
     --warn-bg: #33280c;
     --stop-bg: #351819;
+    --alle-bg: #431b0e;
+    --folgt-bg: #2a1d47;
 
     --shadow: none;
   }
@@ -410,9 +417,9 @@ a.tile:focus-visible {
 .callout p + p { margin-top: 6px; }
 .callout strong { display: block; margin-bottom: 2px; }
 .callout p:not(:only-child) > strong:first-child { margin-bottom: 6px; }
-.callout.ok { background: var(--ok-bg); border-color: var(--ok-line); }
 .callout.warn { background: var(--warn-bg); border-color: var(--warn-line); }
-.callout.stop { background: var(--stop-bg); border-color: var(--stop-line); }
+.callout.alle { background: var(--alle-bg); border-color: var(--alle-line); }
+.callout.folgt { background: var(--folgt-bg); border-color: var(--folgt-line); }
 
 .guide-part { margin-bottom: 28px; }
 .guide-part > h2 { font-size: 22px; margin: 0 0 12px 4px; letter-spacing: -0.01em; }
@@ -586,17 +593,19 @@ a.tile:focus-visible {
   background: var(--surface);
   box-shadow: 0 -1px 0 rgba(60, 60, 67, 0.2), 0 -12px 24px -6px rgba(0, 0, 0, 0.2);
   flex: none;
-  padding: 4px 16px 14px;   /* oben knapp: die Überschrift steht neben der Nummer */
+  padding: 3px 16px 14px;   /* oben knapp: die Überschrift steht neben der Nummer */
 }
 
-/* Schrittnummer sitzt auf der Linie zwischen Bild und Text; der Text nutzt die volle Breite */
+/* Schrittnummer sitzt auf der Linie zwischen Bild und Text; der Text nutzt die volle Breite.
+   Raster: Nummer mittig über den Buchstaben a/b/c (Mitte bei 27 px), die Überschrift bündig mit
+   den Texten dahinter (48 px), ihre Grundlinie auf der Unterkante der Nummer (15 px). */
 .slide-text .step-num {
   position: absolute;
-  left: 14px;
+  left: 12px;
   top: -15px;            /* halbe Höhe: mittig auf der Linie (kein transform – das nutzt das Einblenden) */
   box-shadow: 0 0 0 3px var(--surface);
 }
-.slide-text .phase { margin: 0 0 4px 38px !important; line-height: 18px; }
+.slide-text .phase { margin: 0 0 6px 32px !important; line-height: 16px; }
 
 .slide-text .step-text { margin: 0; }
 .slide-text .step-text > p { margin: 0; }
@@ -610,8 +619,8 @@ a.tile:focus-visible {
   letter-spacing: 0.06em;
 }
 
-.slide-text .sub-steps { margin-top: 4px; }
-.slide-text .sub-steps li { margin-bottom: 4px; font-size: 16px; line-height: 1.35; }
+.slide-text .sub-steps { margin-top: 0; }
+.slide-text .sub-steps li { gap: 10px; margin-bottom: 4px; font-size: 16px; line-height: 1.35; }
 
 .pager-nav {
   flex: none;
@@ -656,11 +665,25 @@ a.tile:focus-visible {
 .pager-btn:disabled { opacity: 0.35; cursor: default; }
 .pager-btn:active:not(:disabled) { transform: scale(0.97); }
 
-.pager-dots { display: flex; gap: 2px; }
+/* Punkte: Die ganze Leiste ist Griff- und Wischfläche (pager.js zeigt die Vorschau) */
+.pager-dots {
+  position: relative;
+  z-index: 5;
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  flex: 1 1 0;
+  min-width: 0;
+  height: 46px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
 
 .pager-dot {
-  width: 24px;
-  height: 24px;
+  flex: 0 1 26px;
+  min-width: 0;
   padding: 0;
   border: 0;
   background: none;
@@ -671,21 +694,62 @@ a.tile:focus-visible {
 
 .pager-dot::before {
   content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+  width: min(10px, 72%);      /* bei wenig Platz (langer Weiter-Knopf) schrumpfen statt berühren */
+  aspect-ratio: 1;
+  border-radius: 5px;
   background: var(--muted);
-  opacity: 0.35;
-  transition: width 0.2s, opacity 0.2s;
+  opacity: 0.4;
+  transition: width 0.2s, opacity 0.2s, transform 0.15s;
 }
 
-.pager-dot.active::before { width: 20px; border-radius: 4px; background: var(--accent); opacity: 1; }
+.pager-dot.active { flex-basis: 32px; flex-shrink: 0.4; }
+.pager-dot.active::before { width: min(22px, 80%); aspect-ratio: auto; height: 10px; background: var(--accent); opacity: 1; }
+.pager-dot.nah::before { transform: scale(1.45); opacity: 1; }
+.pager-dot.active.nah::before { transform: scale(1.2); }
+
+.pager-blase {
+  position: absolute;
+  bottom: calc(100% + 16px);   /* hoch genug, dass der Daumen sie nicht verdeckt */
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px 7px 7px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition: opacity 0.15s ease, transform 0.15s ease, visibility 0s 0.15s;
+}
+.pager-blase.sichtbar { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.pager-blase .nr {
+  min-width: 28px;
+  height: 28px;
+  border-radius: 14px;
+  background: #fff;
+  color: #1d2433;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+@media (prefers-color-scheme: dark) {
+  .pager-blase { background: #f2f2f7; color: #1d2433; }
+  .pager-blase .nr { background: #1d2433; color: #fff; }
+}
 
 @media (max-height: 640px) {
   .pager-head { padding-bottom: 6px; }
   .pager-head .kicker { display: none; }
   .pager-head h1 { font-size: 22px; }
-  .slide-text { padding: 4px 14px 12px; }
+  .slide-text { padding-bottom: 12px; }
 }
 
 /* Grafikschritte: Bild füllt die Fläche randlos. Die SVGs legen per viewBox den Ausschnitt
@@ -720,7 +784,12 @@ a.tile:focus-visible {
 .slide-media[data-folge] img[data-teil].aktiv { opacity: 1; z-index: 1; }
 .slide-media[data-folge] .media-notes { z-index: 2; }
 .slide.mit-folge .sub-steps li { cursor: pointer; border-radius: 8px; transition: opacity 0.3s ease; }
-.slide.mit-folge .sub-steps li:not(.jetzt) { opacity: 0.5; }
+/* die anderen Teilschritte: blasser und auf dem Handy kleiner; die Textspalte bleibt, wo sie ist */
+.slide.mit-folge .sub-steps li:not(.jetzt) { opacity: 0.55; }
+@media (max-width: 600px) {
+  .slide.mit-folge .sub-steps li:not(.jetzt) { font-size: 14px; line-height: 1.3; }
+  .slide.mit-folge .sub-steps li:not(.jetzt) .letter { width: 18px; height: 18px; margin: 0 2px; font-size: 10px; }
+}
 .slide.mit-folge .sub-steps li.jetzt .letter { box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok-line) 35%, transparent); }
 .slide.mit-folge .sub-steps li:focus-visible { outline: 2px solid var(--ok-line); outline-offset: 2px; }
 
@@ -728,10 +797,9 @@ a.tile:focus-visible {
 @media (max-width: 420px) {
   .pager-nav { gap: 6px; }
   .pager-btn { min-width: 0; padding: 0 13px; }
-  .pager-dots { gap: 0; flex: 1 1 auto; justify-content: center; min-width: 0; }
-  .pager-dot { width: 13px; }
-  .pager-dot::before { width: 6px; height: 6px; }
-  .pager-dot.active::before { width: 12px; }
+  .pager-dots.viele .pager-dot::before { width: min(8px, 72%); }
+  .pager-dots.viele .pager-dot.active { flex: 0 0 22px; }
+  .pager-dots.viele .pager-dot.active::before { width: 17px; height: 8px; }
 }
 
 /* Zoom-Wechsel (pager.js, data-zoom-wechsel): Schritte liegen übereinander und werden
@@ -763,6 +831,13 @@ a.tile:focus-visible {
   visibility: visible;
   transition: none;
 }
+/* Textbereich so hoch wie der Text des aktuellen Schritts (pager.js setzt --text-h);
+   gleiche Dauer und Kurve wie der Zoom in focus-img.js, damit Kante und Bild zusammenlaufen */
+.slides.zoom-modus .slide-text { height: var(--text-h, auto); }
+.slides.zoom-modus:not(.kante-sofort) > .slide.active .slide-text,
+.slides.zoom-modus:not(.kante-sofort) > .slide.geht .slide-text {
+  transition: height 0.6s cubic-bezier(0.45, 0, 0.2, 1);
+}
 /* Beschreibungstext: blendet beim Herauszoomen aus und beim Hineinzoomen weich ein */
 .slides.zoom-modus .slide-text > * {
   transition: opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
@@ -793,15 +868,10 @@ a.tile:focus-visible {
 }
 @media (prefers-reduced-motion: reduce) {
   .slides.zoom-modus > .slide, .slides.zoom-modus > .slide.active,
-  .slides.zoom-modus .slide-text > *, .slides.zoom-modus .media-notes { transition: none !important; }
+  .slides.zoom-modus .slide-text, .slides.zoom-modus .slide-text > *,
+  .slides.zoom-modus .media-notes { transition: none !important; }
 }
 
 @media (prefers-color-scheme: dark) {
   .slide-text { box-shadow: 0 -1px 0 var(--line), 0 -10px 24px -6px rgba(0, 0, 0, 0.5); }
-}
-
-@media (max-width: 420px) {
-  .pager-dots.viele .pager-dot { width: 10px; }
-  .pager-dots.viele .pager-dot::before { width: 5px; height: 5px; }
-  .pager-dots.viele .pager-dot.active::before { width: 10px; }
 }

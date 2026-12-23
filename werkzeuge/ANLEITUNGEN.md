@@ -15,14 +15,17 @@ Sie ist das Vorbild für neue Anleitungen mit Screenshots.
 - **Nur hochauflösende Screenshots** (gekachelt aufgenommen, siehe unten).
 - **Alles Markierte ist zu sehen:** Hat ein Bild zwei Markierungen, zeigt der Fokus beide.
 - **Kurze Texte:** ein Satz oder Teilschritte a/b/c mit fetten Schlüsselwörtern.
+  Kein Text, der schon im Bild steht.
 - **Keine Fließtexte für mehrere Handlungen:** Umfasst ein Schritt mehr als eine Handlung
   (tippen, wählen, bestätigen …) oder Handlung plus Ergebnis, wird er in Teilschritte a/b/c
   gegliedert – auch ohne Bildfolge. Ein einzelner `<p>` nur für genau eine Handlung.
 - **Schrittnummer auf der Trennlinie:** Der Kreis mit der Nummer sitzt auf der Linie zwischen
-  Bild und Text, die Phase steht rechts daneben, der Text nutzt die volle Breite. Hinweiskarten
-  enden deshalb 26 px über der Linie.
-  Kein Text, der schon im Bild steht. Der Textbereich ist bei allen Schritten gleich hoch.
-  Er darf also nicht über den bisher höchsten Schritt hinauswachsen.
+  Bild und Text, mittig über den Buchstaben a/b/c. Die Überschrift (Phase) steht bündig mit den
+  Texten der Teilschritte, ihre Grundlinie auf der Unterkante des Kreises. Der Text nutzt die
+  volle Breite. Hinweiskarten enden 26 px über der Linie.
+- **Textbereich nur so hoch wie nötig:** Die Oberkante gleitet beim Wechsel an die passende
+  Stelle (`pager.js`), das Bild bekommt den Rest. Innerhalb einer Bildfolge bleibt sie stehen.
+  Die Bildfläche ist also je Schritt verschieden hoch: Bilder müssen auch hohe Flächen füllen.
 - **Hinweiskarten** liegen im Bild und sind präsent. Sie dürfen nichts Markiertes verdecken.
 - **Personenbezogene Daten:** Namen von Schüler:innen und Eltern durch Pseudonyme ersetzen
   (Max Mustermann, Erika Mustermann). Unschärfe nur, wenn Pseudonyme nicht sauber gehen.
@@ -37,7 +40,7 @@ Vorlage: `anleitungen/elternsprechtage.html` kopieren. Wichtig sind:
 ```html
 <body class="pager-page" data-root="../">
 <div class="slides" id="slides" tabindex="0" aria-label="Schritte der Anleitung"
-     data-zoom-wechsel data-gleiche-hoehe data-fokus-ganz>
+     data-zoom-wechsel data-fokus-ganz>
   <section class="slide" id="schritt-1" aria-label="Schritt 1 von 9">
     <div class="slide-card">
       <div class="slide-media shot">
@@ -55,7 +58,7 @@ Vorlage: `anleitungen/elternsprechtage.html` kopieren. Wichtig sind:
   </section>
 ```
 
-- `data-zoom-wechsel`: Wechsel nur per Zoom. `data-gleiche-hoehe`: gleich hoher Textbereich.
+- `data-zoom-wechsel`: Wechsel nur per Zoom, Textbereich mit gleitender Oberkante.
   `data-fokus-ganz`: Der Fokus wird nie abgeschnitten (notfalls mit Rand).
 - `data-focus="x y b h"` in Pixeln des Bildes: Ausschnitt, auf den gezoomt wird.
   Ihn großzügig um die Markierung legen, mit etwas Umgebung zur Orientierung.
@@ -111,11 +114,16 @@ für sich.
 <div class="media-notes top"><div class="callout warn"><p><strong>Überschrift?</strong>Text.</p></div></div>
 ```
 
-- Farben: `ok` (grün, Tipp/Entwarnung), `warn` (gelb, wichtig), `stop` (rot, Achtung).
+- Die Farbe sagt, für wen der Hinweis wichtig ist:
+  - `folgt` (**violett**): verweist auf nachfolgende Schritte („… folgt im nächsten Schritt“).
+  - `warn` (**gelb**): wichtig für die Nutzerin oder den Nutzer selbst.
+  - `alle` (**orangerot**): wichtig fürs System oder für alle (z. B. eindeutiger Titel,
+    Abmelden, Einschränkungen zurücksetzen).
 - Position: Standard unten, `top` oben, `mid` mittig. Die Position so wählen, dass keine
   Markierung verdeckt wird; auf dem iPhone und dem iPad prüfen.
 - Die Karten wachsen mit der Bildfläche (iPhone 15 px, iPad etwa 22 px Schrift).
-- Gehört ein Bereich im Screenshot zur Karte, wird er **gelb** markiert (siehe unten).
+- Gehört ein Bereich im Screenshot zur Karte, wird er in der **Farbe der Karte** markiert
+  (`gelb`, `orange`, `violett`, siehe unten).
   Dann braucht die Überschrift keinen Zusatz wie „Feld …“: Die Farbe stellt den Bezug her.
 - Mehrere Absätze: Fette Einleitungen (`<b>Beide als Anbieter:</b> …`) in eigenen `<p>`.
   Der Abstand unter der Überschrift ist so groß wie zwischen den Absätzen.
@@ -160,8 +168,12 @@ Markierungen und Fokus kommen in eine Konfigurationsdatei, zum Beispiel
 python3 -I werkzeuge/schrittbilder.py werkzeuge/schrittbilder/elternsprechtage.json
 ```
 
-- **Grün** (`mark`): hier tippen bzw. das ist gemeint. **Gelb** (`gelb`): gehört zur gelben
-  Hinweiskarte.
+- **Grün** (`mark`): hier tippen bzw. das ist gemeint. **Gelb**, **orangerot**,
+  **violett** (`gelb`, `orange`, `violett`): gehört zur Hinweiskarte in dieser Farbe.
+- **Querformat-Bilder mit breitem Fokus** sind für die hohe Bildfläche oft zu niedrig (Rand
+  oben und unten). `"unten": [höhe, zeile, ab]` verlängert sie: Ab Zeile `ab` läuft das Bild in
+  den leeren Seitenhintergrund aus, dessen Farben aus der Bildzeile `zeile` stammen (eine
+  Zeile ohne Inhalt wählen).
 - Das Werkzeug gibt `width`, `height` und `data-focus` fürs `<img>` aus.
 - Die Bilder werden nicht verkleinert (JPEG-Qualität 78).
 
@@ -173,6 +185,8 @@ python3 -I werkzeuge/schrittbilder.py werkzeuge/schrittbilder/elternsprechtage.j
 - Keine Konsolenfehler, alle Bilder geladen. Der lokale Server bricht bei vielen
   gleichzeitigen Anfragen manchmal ab; dann einfach neu laden.
 - Fokus: Sind alle Markierungen ganz zu sehen? Nichts verdeckt? Kein Springen beim Wechsel?
-- Textbereich: ist er nicht höher als beim höchsten bisherigen Schritt?
+- Füllt jedes Bild die Fläche bis zum Rand, auch bei Schritten mit wenig Text?
+- Leiste unten: Punkte berühren sich nicht (lange `data-next-label` kosten Platz), die Vorschau
+  über den Punkten zeigt Nummer und Phase. Phasen deshalb kurz halten.
 - Andere Anleitungen kurz gegenprüfen, wenn `pager.js`, `focus-img.js` oder `style.css`
   geändert wurden.

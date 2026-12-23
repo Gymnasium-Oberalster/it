@@ -31,9 +31,13 @@
   }
   function versatz(img) { return zahlen(img, "data-offset") || [0, 0]; }
 
+  // Höhe der Bildfläche. pager.js verschiebt die Kante zum Text animiert und nennt vorab die
+  // Zielhöhe (_zielH): Bild und Kante kommen dann mit derselben Kurve gleichzeitig an.
+  function hoeheVon(rahmen) { return rahmen._zielH || rahmen.clientHeight; }
+
   function lage(img, zustand) {
     var rahmen = img.parentElement;
-    var W = rahmen.clientWidth, H = rahmen.clientHeight;
+    var W = rahmen.clientWidth, H = hoeheVon(rahmen);
     var iw = img.naturalWidth, ih = img.naturalHeight;
     if (!W || !H || !iw || !ih) return null;
     if (zustand === "bereich" && img.getAttribute("data-bereich")) {
@@ -60,7 +64,7 @@
   // Lage für einen Fokus f = [x, y, b, h] (Pixel dieses Bildes)
   function fokusLage(img, f) {
     var rahmen = img.parentElement;
-    var W = rahmen.clientWidth, H = rahmen.clientHeight;
+    var W = rahmen.clientWidth, H = hoeheVon(rahmen);
     var iw = img.naturalWidth, ih = img.naturalHeight;
     if (!W || !H || !iw || !ih) return null;
     var fx = f[0], fy = f[1], fw = f[2], fh = f[3];
@@ -87,6 +91,7 @@
       : (ruhig ? "none" : "opacity 0.45s ease");
     img.style.transform = transform(l);
     img.setAttribute("data-zustand", zustand);
+    img._fuerH = hoeheVon(img.parentElement);
   }
 
   function vorbereiten(img) {
@@ -103,14 +108,16 @@
     img.addEventListener("load", function () { vorbereiten(img); });
   });
 
+  // alle Bilder ohne Bewegung neu einpassen (Drehen, andere Fenstergröße)
+  function neu() {
+    bilder.forEach(function (img) {
+      if (img.naturalWidth) zeige(img, img.getAttribute("data-zustand") || "fokus", false);
+    });
+  }
   var plan = 0;
   window.addEventListener("resize", function () {
     cancelAnimationFrame(plan);
-    plan = requestAnimationFrame(function () {
-      bilder.forEach(function (img) {
-        if (img.naturalWidth) zeige(img, img.getAttribute("data-zustand") || "fokus", false);
-      });
-    });
+    plan = requestAnimationFrame(neu);
   });
 
   // Bild, das ein Schritt gerade zeigt (bei einer Bildfolge das aktive)
@@ -121,6 +128,7 @@
   // Schnittstelle für pager.js
   window.GOA_FOCUS = {
     hauptbild: hauptbild,
+    neu: neu,
     // Fokus eines Schritts als [x, y, b, h] in gemeinsamen Koordinaten (oder null)
     fokusVon: function (bereich) {
       var img = hauptbild(bereich);
@@ -185,7 +193,8 @@
       var imgs = bereich.querySelectorAll("img[data-focus]");
       for (var i = 0; i < imgs.length; i++) {
         var img = imgs[i];
-        if (img.getAttribute("data-zustand") === zustand && zustand !== "bereich") continue;
+        if (img.getAttribute("data-zustand") === zustand && zustand !== "bereich" &&
+            img._fuerH === hoeheVon(img.parentElement)) continue;
         if (img.naturalWidth) zeige(img, zustand, animiert);
         else img.setAttribute("data-zustand", zustand);
       }
