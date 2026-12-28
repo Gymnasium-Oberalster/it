@@ -49,9 +49,17 @@
   function auf() {
     clearTimeout(zuTimer);
     menue.querySelector('input[value="' + window.GOA_ANSICHT.wahl() + '"]').checked = true;
-    if (!menue.open) menue.showModal();
+    if (!menue.open) {
+      // Beim Öffnen liegt die Leiste schon an ihrem Platz: Der Browser scrollt das fokussierte
+      // Element ins Bild und würde sie sonst zusätzlich verschieben. Erst danach nach außen.
+      menue.classList.add("bereit");
+      menue.showModal();
+      menue.scrollLeft = 0;
+      menue.classList.replace("bereit", "draussen");
+      menue.offsetWidth;   // Ausgangslage festhalten, damit die Leiste hereingleitet
+      menue.classList.remove("draussen");
+    }
     document.documentElement.classList.add("menue-offen");
-    menue.offsetWidth;   // Ausgangslage festhalten, damit die Leiste hereingleitet
     menue.classList.add("auf");
     if (!ruhig.matches) figur.spiele();
   }

@@ -903,6 +903,7 @@ a.tile:focus-visible {
   padding: 0;
   border: 0;
   overflow: hidden;
+  overflow: clip;        /* auch nicht per Fokus verschiebbar */
   color: var(--text);
   background: rgba(0, 0, 0, 0);
   transition: background 0.26s ease;
@@ -924,6 +925,8 @@ a.tile:focus-visible {
   transition: transform 0.26s cubic-bezier(0.3, 0.7, 0.3, 1);
 }
 .menue.auf .menue-flaeche { transform: none; }
+.menue.bereit .menue-flaeche { transform: none; transition: none; }
+.menue.draussen .menue-flaeche { transition: none; }
 .dunkel .menue-flaeche { background: #141416; }
 
 .menue-kopf { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
