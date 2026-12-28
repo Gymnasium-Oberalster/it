@@ -15,6 +15,9 @@ z. B. `ipads/koffer1.html`.
 - `assets/icons.js` – SVG-Illustrationen der Kacheln
 - `assets/app.js` – baut die Kacheln aus `data.js`
 - `assets/style.css` – Design (inkl. Dunkelmodus)
+- `assets/ansicht.js` – Hell/Dunkel/Automatisch, muss im `<head>` vor dem Stylesheet stehen
+- `assets/menue.js` – Seitenleiste, öffnet sich per Tippen auf das Logo
+- `assets/logo-highfive.js` – animiertes Logo (Startseite und Seitenleiste)
 
 ## Neuen Koffer anlegen
 

@@ -5,8 +5,8 @@ Stand: 28.12.2026. Reihenfolge gemeinsam festgelegt, Änderungen jederzeit mögl
 ## 1. Auftritt und Optionen
 
 - [x] **Logo und Name:** IT-Buddy, „it“ als Paar mit gelbem i-Punkt (`assets/favicon.svg`).
-- [ ] **Seitenleiste:** öffnet sich per Tippen auf das Logo rechts oben. Startseite,
-      Hell/Dunkel/Automatisch, dazu die Optionen unten.
+- [x] **Seitenleiste:** öffnet sich per Tippen auf das Logo rechts oben. Startseite,
+      Hell/Dunkel/Automatisch. Tafelansicht und PDF kommen dort hinzu, sobald sie fertig sind.
 - [ ] **Tafelansicht:** auf großen Bildschirmen mehrere Schritte nebeneinander,
       zuerst für „An- und Abmelden“.
 - [ ] **PDF:** Anleitungen drucken, baut auf der Tafelansicht auf.

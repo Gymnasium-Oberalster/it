@@ -1,0 +1,86 @@
+/*
+ * IT-Buddy GOA – Seitenleiste, öffnet sich per Tippen auf das Logo rechts oben.
+ *
+ * Braucht assets/ansicht.js (im <head>) und assets/logo-highfive.js.
+ * Ohne JavaScript bleibt das Logo ein Link zur Startseite.
+ */
+(function () {
+  var logo = document.querySelector("a.logo");
+  if (!logo || !window.HTMLDialogElement) return;
+  var root = document.body.getAttribute("data-root") || "";
+  var istStart = document.body.getAttribute("data-page") === "start";
+  var ruhig = matchMedia("(prefers-reduced-motion: reduce)");
+
+  function bild(inhalt) {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" ' +
+      'stroke-linecap="round" stroke-linejoin="round">' + inhalt + "</svg>";
+  }
+  var HAUS = bild('<path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5H15V15H9v5.5H5.5A1.5 1.5 0 0 1 4 19z"/>');
+  var KREUZ = bild('<path d="M6 6l12 12M18 6L6 18"/>');
+  var ANSICHTEN = [
+    ["auto", "Automatisch", bild('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>')],
+    ["hell", "Hell", bild('<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>')],
+    ["dunkel", "Dunkel", bild('<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>')]
+  ];
+
+  var menue = document.createElement("dialog");
+  menue.className = "menue";
+  menue.setAttribute("aria-labelledby", "menue-titel");
+  menue.innerHTML =
+    '<div class="menue-flaeche">' +
+      '<div class="menue-kopf"><span class="menue-logo"></span>' +
+        '<h2 id="menue-titel" tabindex="-1" autofocus>IT-Buddy</h2>' +
+        '<button type="button" class="menue-zu" aria-label="Menü schließen">' + KREUZ + "</button></div>" +
+      '<a class="menue-punkt" href="' + (root || "./") + '"' + (istStart ? ' aria-current="page"' : "") + ">" + HAUS + "Startseite</a>" +
+      '<fieldset class="menue-gruppe"><legend>Darstellung</legend><div class="menue-wahl">' +
+        ANSICHTEN.map(function (a) {
+          return '<label><input type="radio" name="ansicht" value="' + a[0] + '"><span>' + a[2] + a[1] + "</span></label>";
+        }).join("") +
+      "</div></fieldset>" +
+    "</div>";
+  document.body.appendChild(menue);
+  var figur = window.GOA_HIGHFIVE.bauen(menue.querySelector(".menue-logo"));
+
+  logo.setAttribute("role", "button");
+  logo.setAttribute("aria-haspopup", "dialog");
+  logo.setAttribute("aria-label", "Menü öffnen");
+
+  var zuTimer = 0;
+  function auf() {
+    clearTimeout(zuTimer);
+    menue.querySelector('input[value="' + window.GOA_ANSICHT.wahl() + '"]').checked = true;
+    if (!menue.open) menue.showModal();
+    document.documentElement.classList.add("menue-offen");
+    menue.offsetWidth;   // Ausgangslage festhalten, damit die Leiste hereingleitet
+    menue.classList.add("auf");
+    if (!ruhig.matches) figur.spiele();
+  }
+  function zu() {
+    menue.classList.remove("auf");
+    clearTimeout(zuTimer);
+    zuTimer = setTimeout(function () { menue.close(); }, ruhig.matches ? 0 : 260);
+  }
+
+  logo.addEventListener("click", function (e) {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    auf();
+  });
+  logo.addEventListener("keydown", function (e) {
+    if (e.key === " ") { e.preventDefault(); auf(); }
+  });
+  menue.querySelector(".menue-zu").addEventListener("click", zu);
+  menue.addEventListener("click", function (e) { if (e.target === menue) zu(); });   // neben die Leiste getippt
+  menue.addEventListener("cancel", function (e) { e.preventDefault(); zu(); });      // Escape
+  menue.addEventListener("close", function () {
+    menue.classList.remove("auf");
+    document.documentElement.classList.remove("menue-offen");
+  });
+  menue.addEventListener("keydown", function (e) { e.stopPropagation(); });   // Pfeiltasten blättern sonst die Anleitung
+  menue.addEventListener("change", function (e) { window.GOA_ANSICHT.setze(e.target.value); });
+  menue.querySelector(".menue-punkt").addEventListener("click", function (e) {
+    if (istStart && !e.metaKey && !e.ctrlKey) { e.preventDefault(); zu(); scrollTo(0, 0); }
+  });
+  // „Zurück“ im Browser soll keine offene Leiste zeigen
+  window.addEventListener("pagehide", function () { if (menue.open) menue.close(); });
+})();

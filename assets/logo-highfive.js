@@ -1,7 +1,8 @@
 /*
  * IT-Buddy GOA – das i und das t im Logo geben sich ein High-Five.
  *
- * Startseite: einmal je Besuch (sessionStorage) und beim Tippen auf das Logo.
+ * Startseite: einmal je Besuch (sessionStorage). Außerdem im Kopf der Seitenleiste
+ * bei jedem Öffnen (assets/menue.js).
  * Anfang und Ende sind genau das Logo aus assets/favicon.svg. Bei „Bewegung reduzieren“
  * bleibt das Logo still stehen.
  *
@@ -101,11 +102,6 @@
   var logo = document.querySelector("[data-highfive]");
   if (!logo || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   var figur = bauen(logo);
-  logo.addEventListener("click", function (e) {
-    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
-    e.preventDefault();   // man ist schon auf der Startseite
-    figur.spiele();
-  });
   var gesehen = null;
   try { gesehen = sessionStorage.getItem("goa-highfive"); } catch (e) {}
   if (gesehen) return;
