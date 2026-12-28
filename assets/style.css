@@ -153,8 +153,12 @@ img { max-width: 100%; height: auto; display: block; }
 .logo::after { content: ""; position: absolute; inset: -6px; }   /* größere Tippfläche */
 .logo:active img { transform: scale(0.94); }
 .hero .logo { float: right; margin: 2px 0 8px 14px; }
+/* High-Five auf der Startseite: Logo wird währenddessen etwas größer, ohne Text zu verschieben */
+.logo svg { display: block; width: 44px; height: 44px; border-radius: 23%; }
+.logo[data-highfive] { transform-origin: 100% 0; transition: transform 0.3s ease; }
+.logo.spielt { transform: scale(1.45); }
 @media (prefers-color-scheme: dark) {
-  .logo img { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.24); }   /* hebt sich vom Schwarz ab */
+  .logo img, .logo svg { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.24); }   /* hebt sich vom Schwarz ab */
 }
 
 .kicker {

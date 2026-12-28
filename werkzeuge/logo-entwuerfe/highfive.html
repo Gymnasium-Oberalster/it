@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>High-Five · IT-Buddy GOA</title>
+<style>
+  body { margin: 0; padding: 24px 16px; background: #f2f2f7; color: #1c1c1e; font: 16px/1.45 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; text-align: center; }
+  h1 { margin: 0 0 16px; font-size: 26px; }
+  #gross { width: min(300px, 70vw); margin: 0 auto 16px; }
+  button { min-height: 44px; padding: 0 18px; margin: 4px; border: 0; border-radius: 22px; background: #2563eb; color: #fff; font: inherit; font-weight: 600; }
+  #bilder { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 10px; max-width: 860px; margin: 24px auto 0; font-size: 13px; color: #6b6b73; }
+  svg { display: block; width: 100%; }
+</style>
+</head>
+<body>
+  <h1>High-Five</h1>
+  <div id="gross"></div>
+  <button id="normal">Abspielen</button><button id="langsam">Zeitlupe</button>
+  <div id="bilder"></div>
+  <script src="../../assets/logo-highfive.js"></script>
+  <script>
+    var f = GOA_HIGHFIVE.bauen(document.getElementById("gross"));
+    document.getElementById("normal").onclick = function () { f.spiele(1); };
+    document.getElementById("langsam").onclick = function () { f.spiele(0.25); };
+    [0, 450, 640, 710, 760, 860, 960, 1100, 1200, 1300, 1400, 1700].forEach(function (ms) {
+      var k = document.createElement("div"), b = document.createElement("div");
+      k.append(b, ms + " ms"); document.getElementById("bilder").append(k);
+      GOA_HIGHFIVE.bauen(b).zeige(ms);
+    });
+    f.spiele(1);
+  </script>
+</body>
+</html>
