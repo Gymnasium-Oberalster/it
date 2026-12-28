@@ -17,6 +17,7 @@
   }
   var HAUS = bild('<path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5H15V15H9v5.5H5.5A1.5 1.5 0 0 1 4 19z"/>');
   var TAFEL = bild('<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M9 4v13M15 4v13M8 21l1.5-4M16 21l-1.5-4"/>');
+  var DRUCKER = bild('<path d="M7 9V3.5h10V9"/><path d="M7 17H4.5A1.5 1.5 0 0 1 3 15.5v-5A1.5 1.5 0 0 1 4.5 9h15a1.5 1.5 0 0 1 1.5 1.5v5a1.5 1.5 0 0 1-1.5 1.5H17"/><path d="M7 14h10v6.5H7z"/>');
   var KREUZ = bild('<path d="M6 6l12 12M18 6L6 18"/>');
   var ANSICHTEN = [
     ["auto", "Automatisch", bild('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>')],
@@ -35,6 +36,8 @@
       '<a class="menue-punkt" href="' + (root || "./") + '"' + (istStart ? ' aria-current="page"' : "") + ">" + HAUS + "Startseite</a>" +
       '<button type="button" class="menue-punkt" id="menue-tafel" hidden>' + TAFEL +
         "<span><b></b><small></small></span></button>" +
+      '<button type="button" class="menue-punkt" id="menue-druck" hidden>' + DRUCKER +
+        "<span><b>Drucken oder als PDF</b><small>Alle Schritte auf einem A4-Blatt</small></span></button>" +
       '<fieldset class="menue-gruppe"><legend>Darstellung</legend><div class="menue-wahl">' +
         ANSICHTEN.map(function (a) {
           return '<label><input type="radio" name="ansicht" value="' + a[0] + '"><span>' + a[2] + a[1] + "</span></label>";
@@ -83,6 +86,12 @@
     tafelKnopf.querySelector("small").textContent = t.an() ? "Einen Schritt nach dem anderen" : "Alle Schritte nebeneinander";
   }
   tafelKnopf.addEventListener("click", function () { window.GOA_TAFEL.setze(!window.GOA_TAFEL.an()); zu(); });
+
+  // Drucken geht auf jedem Gerät, auch am Handy (assets/tafel.css). Direkt im Tippen aufrufen,
+  // sonst fragt Safari nach; die Leiste selbst wird nicht mitgedruckt.
+  var druckKnopf = menue.querySelector("#menue-druck");
+  druckKnopf.hidden = !window.GOA_TAFEL;
+  druckKnopf.addEventListener("click", function () { zu(); window.print(); });
 
   logo.addEventListener("click", function (e) {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;

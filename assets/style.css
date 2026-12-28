@@ -34,30 +34,32 @@
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 4px 14px rgba(0, 0, 0, 0.05);
 }
 
-/* Klasse setzt assets/ansicht.js */
-:root.dunkel {
-  color-scheme: dark;
-  --bg: #000000;
-  --surface: #1c1c1e;
-  --text: #f2f2f7;
-  --muted: #9a9aa2;
-  --line: rgba(255, 255, 255, 0.12);
-  --accent: #64a0ff;
+/* Klasse setzt assets/ansicht.js; gedruckt wird immer hell */
+@media screen {
+  :root.dunkel {
+    color-scheme: dark;
+    --bg: #000000;
+    --surface: #1c1c1e;
+    --text: #f2f2f7;
+    --muted: #9a9aa2;
+    --line: rgba(255, 255, 255, 0.12);
+    --accent: #64a0ff;
 
-  --tone-blue: #18263d;
-  --tone-green: #142b1d;
-  --tone-orange: #33250f;
-  --tone-purple: #2a1a35;
-  --tone-red: #351819;
-  --tone-slate: #22262d;
+    --tone-blue: #18263d;
+    --tone-green: #142b1d;
+    --tone-orange: #33250f;
+    --tone-purple: #2a1a35;
+    --tone-red: #351819;
+    --tone-slate: #22262d;
 
-  --ok-bg: #142b1d;
-  --warn-bg: #33280c;
-  --stop-bg: #351819;
-  --alle-bg: #431b0e;
-  --folgt-bg: #2a1d47;
+    --ok-bg: #142b1d;
+    --warn-bg: #33280c;
+    --stop-bg: #351819;
+    --alle-bg: #431b0e;
+    --folgt-bg: #2a1d47;
 
-  --shadow: none;
+    --shadow: none;
+  }
 }
 
 * { box-sizing: border-box; }
@@ -127,7 +129,7 @@ img { max-width: 100%; height: auto; display: block; }
   letter-spacing: 0.02em;
 }
 
-.dunkel .brand-mark { background: #f2f2f7; color: #1d2433; }
+@media screen { .dunkel .brand-mark { background: #f2f2f7; color: #1d2433; } }
 
 .back {
   display: inline-flex;
@@ -156,7 +158,7 @@ img { max-width: 100%; height: auto; display: block; }
 .logo svg { display: block; width: 44px; height: 44px; border-radius: 23%; }
 .logo[data-highfive] { transform-origin: 100% 0; transition: transform 0.3s ease; }
 .logo.spielt { transform: scale(1.45); }
-.dunkel .logo img, .dunkel .logo svg { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.24); }   /* hebt sich vom Schwarz ab */
+@media screen { .dunkel .logo img, .dunkel .logo svg { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.24); } }   /* hebt sich vom Schwarz ab */
 
 .kicker {
   margin: 0 0 2px;
@@ -393,7 +395,7 @@ a.tile:focus-visible {
   font-size: 15px;
 }
 
-.dunkel .step-num { background: #f2f2f7; color: #1d2433; }
+@media screen { .dunkel .step-num { background: #f2f2f7; color: #1d2433; } }
 
 .step-text { margin: 3px 0 0; }
 .step-text p { margin: 0 0 6px; }
@@ -751,8 +753,8 @@ a.tile:focus-visible {
   font-size: 15px;
   font-weight: 700;
 }
-.dunkel .pager-blase { background: #f2f2f7; color: #1d2433; }
-.dunkel .pager-blase .nr { background: #1d2433; color: #fff; }
+@media screen { .dunkel .pager-blase { background: #f2f2f7; color: #1d2433; } }
+@media screen { .dunkel .pager-blase .nr { background: #1d2433; color: #fff; } }
 
 @media (max-height: 640px) {
   .pager-head { padding-bottom: 6px; }
@@ -886,7 +888,7 @@ a.tile:focus-visible {
   .slides.zoom-modus .media-notes { transition: none !important; }
 }
 
-.dunkel .slide-text { box-shadow: 0 -1px 0 var(--line), 0 -10px 24px -6px rgba(0, 0, 0, 0.5); }
+@media screen { .dunkel .slide-text { box-shadow: 0 -1px 0 var(--line), 0 -10px 24px -6px rgba(0, 0, 0, 0.5); } }
 
 /* ---------- Seitenleiste (assets/menue.js) ---------- */
 
@@ -910,7 +912,7 @@ a.tile:focus-visible {
 }
 .menue::backdrop { background: none; }
 .menue.auf { background: rgba(0, 0, 0, 0.4); }
-.dunkel .menue.auf { background: rgba(0, 0, 0, 0.6); }
+@media screen { .dunkel .menue.auf { background: rgba(0, 0, 0, 0.6); } }
 
 .menue-flaeche {
   position: absolute;
@@ -927,12 +929,12 @@ a.tile:focus-visible {
 .menue.auf .menue-flaeche { transform: none; }
 .menue.bereit .menue-flaeche { transform: none; transition: none; }
 .menue.draussen .menue-flaeche { transition: none; }
-.dunkel .menue-flaeche { background: #141416; }
+@media screen { .dunkel .menue-flaeche { background: #141416; } }
 
 .menue-kopf { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
 .menue-kopf h2 { flex: 1; margin: 0; font-size: 22px; letter-spacing: -0.02em; outline: none; }
 .menue-logo svg { display: block; width: 52px; height: 52px; border-radius: 23%; }
-.dunkel .menue-logo svg { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.24); }
+@media screen { .dunkel .menue-logo svg { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.24); } }
 .menue-zu {
   display: grid;
   place-items: center;
@@ -993,96 +995,7 @@ button.menue-punkt { width: 100%; min-height: 62px; margin-top: 8px; border: 0; 
   .menue, .menue-flaeche { transition: none; }
 }
 
-/* ---------- Tafelansicht (assets/tafel.js) ----------
-   Dieselben Schritte, alle zugleich. --t ist die Schriftgröße und richtet sich nach dem
-   Bildschirm. Zeichnung und Text liegen in gemeinsamen Zeilen (subgrid), damit alle iPads
-   gleich groß sind und die Texte auf einer Höhe beginnen. */
+.tafel-zurueck { display: none; }   /* nur in der Tafelansicht, siehe tafel.css */
 
-.tafel-zurueck { display: none; }
-
-.tafel .pager-page { --t: min(1.45vw, 2.6vh); }
-.tafel .pager-head { max-width: none; align-items: center; }
-.tafel .pager-head .chips { margin: 0; }
-.tafel .pager-head h1 { font-size: max(26px, calc(var(--t) * 1.35)); }
-.tafel .pager-nav { display: none; }
-.tafel .tafel-zurueck {
-  display: block;
-  flex: none;
-  min-height: 40px;
-  padding: 0 16px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  background: var(--surface);
-  color: var(--accent);
-  font: inherit;
-  font-size: 15px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.tafel .slides {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-template-rows: minmax(0, 1fr) auto;
-  gap: 0 calc(var(--t) * 0.6);
-  overflow: hidden;
-  padding: 0 max(var(--gutter), env(safe-area-inset-right)) max(var(--gutter), env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
-}
-.tafel .slide, .tafel .slide-card {
-  display: grid;
-  grid-row: span 2;
-  grid-template-rows: subgrid;
-  grid-template-columns: minmax(0, 1fr);
-  max-width: none;
-  padding: 0;
-}
-.tafel .slide-media { display: contents; }
-.tafel .slide-media .illu {
-  position: relative;
-  inset: auto;
-  grid-area: 1 / 1;
-  min-height: 0;
-  padding: calc(var(--t) * 0.4) calc(var(--t) * 0.4) calc(var(--t) * 0.9);
-  background: var(--tone-slate);
-}
-.tafel .slide-media .illu svg { position: absolute; inset: calc(var(--t) * 0.4); width: calc(100% - var(--t) * 0.8); height: calc(100% - var(--t) * 1.3); }
-
-.tafel .slide-text {
-  grid-area: 2 / 1;
-  background: none;
-  clip-path: inset(-60px 0 0);   /* Schatten nur nach oben */
-  padding: calc(var(--t) * 0.25) calc(var(--t) * 0.7) calc(var(--t) * 0.7);
-  font-size: var(--t);
-  line-height: 1.3;
-}
-.tafel .slide-text .step-num {
-  left: calc(var(--t) * 0.6);
-  top: calc(var(--t) * -0.9);
-  width: calc(var(--t) * 1.8);
-  height: calc(var(--t) * 1.8);
-  font-size: var(--t);
-}
-.tafel .slide-text .phase { margin: 0 0 calc(var(--t) * 0.5) calc(var(--t) * 2) !important; font-size: calc(var(--t) * 0.65); line-height: 1.2; }
-.tafel .slide-text .sub-steps li { gap: 0.45em; margin-bottom: 0.25em; font-size: var(--t); line-height: 1.25; }
-.tafel .sub-steps .letter { width: 1.7em; height: 1.7em; margin-top: 0.05em; font-size: 0.72em; }
-
-/* Hinweise liegen wie in der normalen Ansicht auf der Zeichnung */
-.tafel .media-notes, .tafel .media-notes.mid {
-  position: relative;
-  inset: auto;
-  z-index: 2;
-  grid-area: 1 / 1;
-  align-self: end;
-  transform: none;
-  max-width: none;
-  margin: 0 calc(var(--t) * 0.5) calc(var(--t) * 1.3);
-  font-size: calc(var(--t) * 0.82);
-}
-.tafel .media-notes.mid { align-self: center; margin-bottom: 0; }   /* Markierungen oben und unten bleiben frei */
-.tafel .media-notes .callout { line-height: 1.28; }
-
-@media (orientation: portrait) {
-  .tafel .pager-page { --t: min(2.5vw, 1.8vh); }
-  .tafel .slides { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr) auto); column-gap: 14px; }
-  .tafel .slide:nth-child(n + 3) { margin-top: 14px; }
-}
+/* Drucken: Anleitungen mit Tafelansicht druckt tafel.css als ein A4-Blatt */
+@media print { .menue { display: none; } }

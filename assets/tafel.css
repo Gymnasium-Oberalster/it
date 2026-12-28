@@ -1,0 +1,128 @@
+/*
+ * IT-Buddy GOA – Tafelansicht und Druck: alle Schritte einer Anleitung auf einmal.
+ *
+ * Eingebunden mit <link id="tafel-css" media="print">, gilt also von sich aus nur beim Drucken.
+ * assets/tafel.js stellt für die Tafelansicht auf media="all" um.
+ *
+ * --t ist die Schriftgröße und richtet sich nach Bildschirm bzw. Blatt. Zeichnung und Text
+ * liegen in gemeinsamen Zeilen (subgrid), damit alle iPads gleich groß sind und die Texte auf
+ * einer Höhe beginnen. ":root" vorweg, damit die Regeln die aus style.css übertreffen.
+ */
+
+:root .pager-page { --t: min(1.45vw, 2.6vh); }
+:root .pager-head { max-width: none; align-items: center; }
+:root .pager-head .chips { margin: 0; }
+:root .pager-head h1 { font-size: max(26px, calc(var(--t) * 1.35)); }
+:root .pager-nav { display: none; }
+:root .tafel-zurueck {
+  display: block;
+  flex: none;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+:root .slides {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0 calc(var(--t) * 0.6);
+  overflow: hidden;
+  padding: 0 max(var(--gutter), env(safe-area-inset-right)) max(var(--gutter), env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+}
+:root .slide, :root .slide-card {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: none;
+  padding: 0;
+}
+:root .slide-media { display: contents; }
+:root .slide-media .illu {
+  position: relative;
+  inset: auto;
+  grid-area: 1 / 1;
+  min-height: 0;
+  padding: calc(var(--t) * 0.4) calc(var(--t) * 0.4) calc(var(--t) * 0.9);
+  background: var(--tone-slate);
+}
+:root .slide-media .illu svg { position: absolute; inset: calc(var(--t) * 0.4); width: calc(100% - var(--t) * 0.8); height: calc(100% - var(--t) * 1.3); }
+
+:root .slide-text {
+  grid-area: 2 / 1;
+  background: none;
+  clip-path: inset(-60px 0 0);   /* Schatten nur nach oben */
+  padding: calc(var(--t) * 0.25) calc(var(--t) * 0.7) calc(var(--t) * 0.7);
+  font-size: var(--t);
+  line-height: 1.3;
+}
+:root .slide-text .step-num {
+  left: calc(var(--t) * 0.6);
+  top: calc(var(--t) * -0.9);
+  width: calc(var(--t) * 1.8);
+  height: calc(var(--t) * 1.8);
+  font-size: var(--t);
+}
+:root .slide-text .phase { margin: 0 0 calc(var(--t) * 0.5) calc(var(--t) * 2) !important; font-size: calc(var(--t) * 0.65); line-height: 1.2; }
+:root .slide-text .sub-steps li { gap: 0.45em; margin-bottom: 0.25em; font-size: var(--t); line-height: 1.25; }
+:root .sub-steps .letter { width: 1.7em; height: 1.7em; margin-top: 0.05em; font-size: 0.72em; }
+
+/* Hinweise liegen wie in der normalen Ansicht auf der Zeichnung */
+:root .media-notes, :root .media-notes.mid {
+  position: relative;
+  inset: auto;
+  z-index: 2;
+  grid-area: 1 / 1;
+  align-self: end;
+  transform: none;
+  max-width: none;
+  margin: 0 calc(var(--t) * 0.5) calc(var(--t) * 1.3);
+  font-size: calc(var(--t) * 0.82);
+}
+:root .media-notes.mid { align-self: center; margin-bottom: 0; }   /* Markierungen oben und unten bleiben frei */
+:root .media-notes .callout { line-height: 1.28; }
+
+@media screen and (orientation: portrait) {
+  :root .pager-page { --t: min(2.5vw, 1.8vh); }
+  :root .slides { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr) auto); column-gap: 14px; }
+  :root .slide:nth-child(n + 3) { margin-top: 14px; }
+}
+
+/* ---------- Drucken: ein Blatt A4 ----------
+   Maße in mm statt vw/vh, weil Browser diese beim Drucken verschieden auslegen. Die Höhe lässt
+   Reserve: Safari druckt etwas größer als angegeben, und nichts soll auf ein zweites Blatt.
+   Kann der Browser das Querformat nicht vorgeben, passt auch das Hochformat (zwei mal zwei).
+   Entscheidend ist die Blattbreite, denn Chrome meldet bei "orientation" das falsche Format. */
+@page { size: A4 landscape; margin: 9mm; }
+
+@media print {
+  :root { container-type: inline-size; }
+  :root, :root body { background: #fff; overflow: visible; }
+  :root * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  :root .pager-page { --t: 4mm; width: 100%; height: 174mm; overflow: hidden; padding: 0 0.5mm; }
+  :root .pager-head { margin-top: 0; padding: 0 0 3mm; }
+  :root .pager-head .kicker { display: block; }
+  :root .pager-head h1 { font-size: 7mm; }
+  :root .pager-head .logo img { width: 10mm; height: 10mm; }
+  :root .tafel-zurueck { display: none; }
+  :root .slides { gap: 0 3mm; padding: 0; }
+  :root .slide-card { border: 0.3mm solid #c9ccd3; border-radius: 4mm; box-shadow: none; }
+  :root .slide-media .illu { background: #f2f4f8; }
+  :root .slide-text { box-shadow: 0 -0.3mm 0 #c9ccd3; }
+  :root .media-notes .callout { box-shadow: 0 0 0 0.3mm rgba(0, 0, 0, 0.12); }
+}
+@media print {
+  @container (max-width: 230mm) {
+    :root .pager-page { --t: 4.4mm; height: 252mm; }
+    :root .slides { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr) auto); column-gap: 4mm; }
+    :root .slide:nth-child(n + 3) { margin-top: 4mm; }
+  }
+}

@@ -2,8 +2,8 @@
  * IT-Buddy GOA – Tafelansicht: alle Schritte einer Anleitung nebeneinander, für Beamer und Tafel.
  *
  * Nur für Anleitungen mit <div id="slides" data-tafel>. Die Schritte bleiben dieselben,
- * assets/style.css ordnet sie über die Klasse "tafel" am <html> neu an: vier nebeneinander,
- * im Hochformat zwei mal zwei. Ein- und ausschalten über die Seitenleiste (assets/menue.js).
+ * assets/tafel.css ordnet sie neu an: vier nebeneinander, im Hochformat zwei mal zwei. Beim
+ * Drucken gilt tafel.css ohnehin, hier wird es für den Bildschirm dazugeschaltet. Ein- und ausschalten über die Seitenleiste (assets/menue.js).
  * Steht als ?tafel in der Adresse und lässt sich so verlinken. Auf Handys (unter 700 px)
  * bleibt es bei der normalen Ansicht.
  */
@@ -23,6 +23,7 @@
 
   function anwenden() {
     document.documentElement.classList.toggle("tafel", an && breit.matches);
+    document.getElementById("tafel-css").media = an && breit.matches ? "all" : "print";
     window.dispatchEvent(new Event("resize"));   // pager.js springt auf den aktuellen Schritt
   }
 
