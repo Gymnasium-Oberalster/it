@@ -1,4 +1,4 @@
-# IT-Portal Gymnasium Oberalster
+# IT-Buddy – IT-Portal Gymnasium Oberalster
 
 Portal für Ressourcen zur Nutzung der IT am Gymnasium Oberalster –
 mobil optimiert, gehostet über GitHub Pages.

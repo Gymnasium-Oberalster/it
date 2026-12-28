@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Logo-Entwürfe · IT-Portal GOA</title>
+<style>
+  body { margin: 0; padding: 24px 16px 48px; background: #f2f2f7; color: #1c1c1e; font: 16px/1.45 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; }
+  h1 { margin: 0 0 4px; font-size: 28px; letter-spacing: -0.02em; }
+  .intro { margin: 0 0 20px; color: #6b6b73; }
+  .gitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+  .karte { background: #fff; border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; }
+  .oben { padding: 18px 18px 14px; flex: 1; }
+  .kopf { display: flex; align-items: flex-end; gap: 12px; margin-bottom: 14px; }
+  .kopf svg:nth-child(1) { width: 88px; } .kopf svg:nth-child(2) { width: 48px; }
+  .kopf svg:nth-child(3) { width: 32px; } .kopf svg:nth-child(4) { width: 16px; }
+  svg { display: block; aspect-ratio: 1; height: auto; flex: none; }
+  h2 { margin: 0; font-size: 17px; } .oben p { margin: 2px 0 0; font-size: 14px; color: #6b6b73; }
+  .leiste { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; font-weight: 700; font-size: 20px; letter-spacing: -0.02em; background: #f2f2f7; margin: 0 8px; border-radius: 14px; }
+  .leiste.dunkel { background: #000; color: #f2f2f7; margin: 8px; }
+  .leiste svg { width: 36px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Logo-Entwürfe</h1>
+  <p class="intro">Je Entwurf: groß, Kachel, Aufkleber, Browser-Tab; darunter als Kopfzeile hell und dunkel.</p>
+  <div class="gitter" id="gitter"></div>
+</main>
+<script>
+var N = "#1d2433", B = "#2563eb", G = "#22c55e", Y = "#fbbf24", W = "#fff";
+function feld(f) { return '<rect width="100" height="100" rx="23" fill="' + f + '"/>'; }
+function strich(d, f, w) { return '<path d="' + d + '" fill="none" stroke="' + f + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>'; }
+function kreis(x, y, r, f) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"/>'; }
+var ZEIGER = "M50 20L73 74L50 63L27 74Z";
+var E = [
+  ["IT-Buddy", "it als Paar", "Die Buchstaben i und t stehen nebeneinander wie zwei Kumpel, der i-Punkt ist der Kopf.",
+    feld(N) + kreis(33, 27, 9, Y) + strich("M33 47V75", W, 14) + strich("M62 27V64Q62 75 73 75M50 47H76", W, 14)],
+  ["IT-Buddy", "Tablet mit Gesicht", "Ein Gerät, das freundlich schaut. Am meisten Charakter.",
+    feld(B) + '<rect x="24" y="16" width="52" height="68" rx="11" fill="#fff"/>' + kreis(40, 43, 5, N) + kreis(60, 43, 5, N) + strich("M38 58Q50 69 62 58", N, 6)],
+  ["IT-Buddy", "Sprechblase", "Jemand, den man fragen kann. Das Lächeln macht sie zum Buddy.",
+    feld(Y) + '<path d="M34 20H66A16 16 0 0 1 82 36V52A16 16 0 0 1 66 68H50L33 83V68A15 15 0 0 1 18 52V36A16 16 0 0 1 34 20Z" fill="#1d2433"/>' + strich("M35 42Q50 57 65 42", W, 7)],
+  ["IT-Assist", "Schritt für Schritt", "Zwei Schritte, dann geschafft. Zeigt, was das Portal macht.",
+    feld(B) + strich("M22 72L41 55", "#93b4f8", 7) + kreis(21, 73, 9, W) + kreis(41, 55, 9, W) + kreis(67, 35, 22, G) + strich("M57 36L64 43L78 28", W, 7)],
+  ["IT-Assist", "Frage gelöst", "Ein Fragezeichen, dessen Punkt schon grün ist. Passt zu jedem Namen.",
+    feld(N) + strich("M34 37A16 16 0 1 1 57 51Q50 55 50 62", W, 12) + kreis(50, 80, 8, G)],
+  ["IT-Kompass", "Zeiger als Nadel", "Die Kompassnadel ist ein Mauszeiger: Orientierung und IT in einem.",
+    feld(B) + '<g transform="rotate(38 50 50)"><path d="' + ZEIGER + '" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></g>'],
+  ["IT-Kompass", "Klassischer Kompass", "Sofort als Kompass erkennbar, dafür weniger eigenständig.",
+    feld(N) + '<circle cx="50" cy="50" r="31" fill="none" stroke="#fff" stroke-width="7"/><g transform="rotate(40 50 50)"><path d="M50 28L59 50H41Z" fill="' + Y + '"/><path d="M50 72L59 50H41Z" fill="#fff"/></g>'],
+  ["Jeder Name", "Schullogo mit Punkt", "Das GOA-Logo, ergänzt um einen grünen Punkt. Offiziell, klein aber schwer lesbar.",
+    feld(N) + '<image href="../../assets/img/goa-logo-weiss.svg" x="20" y="12" width="60" height="64"/>' + kreis(50, 86, 5, G)]
+];
+document.getElementById("gitter").innerHTML = E.map(function (e, i) {
+  var s = '<svg viewBox="0 0 100 100" aria-hidden="true">' + e[3] + "</svg>";
+  var name = e[0] === "Jeder Name" ? "IT-Hilfe" : e[0];
+  return '<section class="karte"><div class="oben"><div class="kopf">' + s + s + s + s + "</div><h2>" + (i + 1) + ". " + e[1] + "</h2><p><b>" + e[0] + "</b> · " + e[2] + "</p></div>" +
+    '<div class="leiste">' + name + s + '</div><div class="leiste dunkel">' + name + s + "</div></section>";
+}).join("");
+</script>
+</body>
+</html>

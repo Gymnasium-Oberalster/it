@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Varianten Logo · IT-Portal GOA</title>
+<style>
+  body { margin: 0; padding: 24px 16px 48px; background: #f2f2f7; color: #1c1c1e; font: 16px/1.45 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; }
+  h1 { margin: 0 0 4px; font-size: 28px; letter-spacing: -0.02em; }
+  .intro { margin: 0 0 20px; color: #6b6b73; }
+  .gitter { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+  .karte { background: #fff; border-radius: 22px; overflow: hidden; display: flex; flex-direction: column; }
+  .oben { padding: 18px 18px 14px; flex: 1; }
+  .kopf { display: flex; align-items: flex-end; gap: 12px; margin-bottom: 14px; }
+  .kopf svg:nth-child(1) { width: 88px; } .kopf svg:nth-child(2) { width: 48px; }
+  .kopf svg:nth-child(3) { width: 32px; } .kopf svg:nth-child(4) { width: 16px; }
+  svg { display: block; aspect-ratio: 1; height: auto; flex: none; }
+  h2 { margin: 0; font-size: 17px; } .oben p { margin: 2px 0 0; font-size: 14px; color: #6b6b73; }
+  .leiste { display: flex; align-items: center; justify-content: space-between; padding: 12px 18px; font-weight: 700; font-size: 20px; letter-spacing: -0.02em; background: #f2f2f7; margin: 0 8px; border-radius: 14px; }
+  .leiste.dunkel { background: #000; color: #f2f2f7; margin: 8px; }
+  .leiste svg { width: 36px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>„it als Paar“: Varianten</h1>
+  <p class="intro">Je Variante: groß, Kachel, Aufkleber, Browser-Tab; darunter als Kopfzeile hell und dunkel.</p>
+  <div class="gitter" id="gitter"></div>
+</main>
+<script>
+var N = "#1d2433", B = "#2563eb", G = "#22c55e", Y = "#fbbf24", W = "#fff";
+function feld(f) { return '<rect width="100" height="100" rx="23" fill="' + f + '"/>'; }
+function strich(d, f, w) { return '<path d="' + d + '" fill="none" stroke="' + f + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>'; }
+function kreis(x, y, r, f) { return '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + f + '"/>'; }
+// i: Punkt und Stamm; t: Stamm mit Fuß und Querbalken. Buchstaben optisch mittig im Feld.
+function i(p, f) { return kreis(31, 28, 9.5, p) + strich("M31 48V75", f, 14); }
+function t(f, links) { return strich("M60 26V64Q60 75 71 75M" + (links || 48) + " 48H74", f, 14); }
+var E = [
+  ["IT-Buddy", "Grundform", "Wie Entwurf 1, Abstände und Punkt nachjustiert.", feld(N) + i(Y, W) + t(W)],
+  ["IT-Buddy", "Arm um die Schulter", "Der Querbalken des t reicht bis zum i: zwei, die zusammengehören.", feld(N) + i(Y, W) + t(W, 31)],
+  ["IT-Buddy", "Mit Lächeln", "i und t sind unten durch einen Bogen verbunden, der wie ein Lächeln wirkt.",
+    feld(N) + kreis(31, 24, 9.5, Y) + strich("M31 43V56Q31 77 47 77Q62 77 62 60V22M62 43H77", W, 13)],
+  ["IT-Buddy", "Blau", "Grundform in der Akzentfarbe des Portals.", feld(B) + i(Y, W) + t(W)],
+  ["IT-Buddy", "Grüner Punkt", "Grün wie „erledigt“ und wie die Markierungen in den Anleitungen.", feld(N) + i(G, W) + t(W)],
+  ["IT-Buddy", "Zwei Farben", "Jeder Buchstabe bekommt seine Farbe, dadurch werden es klar zwei.", feld(N) + i(Y, Y) + t(W)]
+];
+document.getElementById("gitter").innerHTML = E.map(function (e, i) {
+  var s = '<svg viewBox="0 0 100 100" aria-hidden="true">' + e[3] + "</svg>";
+  var name = e[0] === "Jeder Name" ? "IT-Hilfe" : e[0];
+  return '<section class="karte"><div class="oben"><div class="kopf">' + s + s + s + s + "</div><h2>" + (i + 1) + ". " + e[1] + "</h2><p><b>" + e[0] + "</b> · " + e[2] + "</p></div>" +
+    '<div class="leiste">' + name + s + '</div><div class="leiste dunkel">' + name + s + "</div></section>";
+}).join("");
+</script>
+</body>
+</html>

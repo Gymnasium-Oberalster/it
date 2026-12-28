@@ -161,6 +161,17 @@ für sich.
 
 ## Bilder erzeugen
 
+> **Beschlossen am 28.12.2026, noch nicht gebaut:** Neue Anleitungen bekommen die Markierungen
+> als Vektorebene (SVG) über dem Screenshot, statt sie ins JPEG einzubrennen. Teilschritte mit
+> gleicher Ansicht teilen sich dann ein Bild, und Farben oder Rahmen lassen sich ohne neue
+> Bilder ändern. Die Ebene muss jede Zoom- und Scrollbewegung des Bildes genau mitmachen
+> (`focus-img.js`) und beim Teilschrittwechsel überblenden (`pager.js`). Vor der nächsten neuen
+> Anleitung einbauen, die bestehenden bei Gelegenheit umstellen, damit alles einheitlich ist.
+> Bis dahin gilt der folgende Weg.
+>
+> Screenshots **nicht** enger zuschneiden, um Speicher zu sparen: Beim Herauszoomen sähen sie
+> abgeschnitten aus.
+
 Markierungen und Fokus kommen in eine Konfigurationsdatei, zum Beispiel
 `werkzeuge/schrittbilder/elternsprechtage.json`. Dann:
 

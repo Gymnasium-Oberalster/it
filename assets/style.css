@@ -147,6 +147,16 @@ img { max-width: 100%; height: auto; display: block; }
 
 .hero { padding: max(24px, calc(env(safe-area-inset-top) + 12px)) 0 20px; }
 
+/* Logo rechts oben, führt zur Startseite */
+.logo { position: relative; display: block; flex: none; border-radius: 23%; -webkit-tap-highlight-color: transparent; }
+.logo img { display: block; width: 44px; height: 44px; border-radius: 23%; }
+.logo::after { content: ""; position: absolute; inset: -6px; }   /* größere Tippfläche */
+.logo:active img { transform: scale(0.94); }
+.hero .logo { float: right; margin: 2px 0 8px 14px; }
+@media (prefers-color-scheme: dark) {
+  .logo img { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.24); }   /* hebt sich vom Schwarz ab */
+}
+
 .kicker {
   margin: 0 0 2px;
   color: var(--muted);
@@ -505,6 +515,8 @@ a.tile:focus-visible {
 
 .pager-head h1 { font-size: 26px; }
 .pager-head .chips { margin: 0 0 2px; flex: none; }
+.pager-head > div:first-child { flex: 1 1 auto; min-width: 0; }
+.pager-head .logo img { width: 34px; height: 34px; }
 
 .slides {
   flex: 1;
@@ -749,6 +761,10 @@ a.tile:focus-visible {
   .pager-head { padding-bottom: 6px; }
   .pager-head .kicker { display: none; }
   .pager-head h1 { font-size: 22px; }
+  .pager-head { align-items: center; }
+  .pager-head .chips { margin: 0; }
+  .pager-head .logo { margin: -3px 0; }   /* Kopfzeile bleibt so flach wie ohne Logo */
+  .pager-head .logo img { width: 30px; height: 30px; }
   .slide-text { padding-bottom: 12px; }
 }
 
