@@ -6,9 +6,9 @@ Stand: 28.12.2026. Reihenfolge gemeinsam festgelegt, Änderungen jederzeit mögl
 
 - [x] **Logo und Name:** IT-Buddy, „it“ als Paar mit gelbem i-Punkt (`assets/favicon.svg`).
 - [x] **Seitenleiste:** öffnet sich per Tippen auf das Logo rechts oben. Startseite,
-      Hell/Dunkel/Automatisch. Tafelansicht und PDF kommen dort hinzu, sobald sie fertig sind.
-- [ ] **Tafelansicht:** auf großen Bildschirmen mehrere Schritte nebeneinander,
-      zuerst für „An- und Abmelden“.
+      Hell/Dunkel/Automatisch und Tafelansicht. PDF kommt dort hinzu, sobald es fertig ist.
+- [x] **Tafelansicht:** alle Schritte nebeneinander, über die Seitenleiste, bisher für
+      „An- und Abmelden“ (`assets/tafel.js`).
 - [ ] **PDF:** Anleitungen drucken, baut auf der Tafelansicht auf.
 - [ ] **Kachel-Icons:** wo sinnvoll Farben und Ähnlichkeiten zu den IServ-Modulen, ohne deren
       Stil zu kopieren. iPad-Koffer mit Rollen.

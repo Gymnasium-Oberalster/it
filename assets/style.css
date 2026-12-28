@@ -959,7 +959,12 @@ a.tile:focus-visible {
   font-weight: 600;
   text-decoration: none;
 }
-.menue-punkt svg { width: 24px; color: var(--accent); }
+.menue-punkt svg { flex: none; width: 24px; color: var(--accent); }
+.menue-punkt[hidden] { display: none; }
+button.menue-punkt { width: 100%; min-height: 62px; margin-top: 8px; border: 0; font: inherit; text-align: left; cursor: pointer; }
+.menue-punkt b, .menue-punkt small { display: block; line-height: 1.3; }
+.menue-punkt b { font-weight: 600; }
+.menue-punkt small { color: var(--muted); font-size: 14px; font-weight: 400; }
 
 .menue-gruppe { min-width: 0; margin: 24px 0 0; padding: 0; border: 0; }
 .menue-gruppe legend { padding: 0 4px 8px; color: var(--muted); font-size: 15px; font-weight: 600; }
@@ -986,4 +991,98 @@ a.tile:focus-visible {
 
 @media (prefers-reduced-motion: reduce) {
   .menue, .menue-flaeche { transition: none; }
+}
+
+/* ---------- Tafelansicht (assets/tafel.js) ----------
+   Dieselben Schritte, alle zugleich. --t ist die Schriftgröße und richtet sich nach dem
+   Bildschirm. Zeichnung und Text liegen in gemeinsamen Zeilen (subgrid), damit alle iPads
+   gleich groß sind und die Texte auf einer Höhe beginnen. */
+
+.tafel-zurueck { display: none; }
+
+.tafel .pager-page { --t: min(1.45vw, 2.6vh); }
+.tafel .pager-head { max-width: none; align-items: center; }
+.tafel .pager-head .chips { margin: 0; }
+.tafel .pager-head h1 { font-size: max(26px, calc(var(--t) * 1.35)); }
+.tafel .pager-nav { display: none; }
+.tafel .tafel-zurueck {
+  display: block;
+  flex: none;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tafel .slides {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0 calc(var(--t) * 0.6);
+  overflow: hidden;
+  padding: 0 max(var(--gutter), env(safe-area-inset-right)) max(var(--gutter), env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+}
+.tafel .slide, .tafel .slide-card {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
+  max-width: none;
+  padding: 0;
+}
+.tafel .slide-media { display: contents; }
+.tafel .slide-media .illu {
+  position: relative;
+  inset: auto;
+  grid-area: 1 / 1;
+  min-height: 0;
+  padding: calc(var(--t) * 0.4) calc(var(--t) * 0.4) calc(var(--t) * 0.9);
+  background: var(--tone-slate);
+}
+.tafel .slide-media .illu svg { position: absolute; inset: calc(var(--t) * 0.4); width: calc(100% - var(--t) * 0.8); height: calc(100% - var(--t) * 1.3); }
+
+.tafel .slide-text {
+  grid-area: 2 / 1;
+  background: none;
+  clip-path: inset(-60px 0 0);   /* Schatten nur nach oben */
+  padding: calc(var(--t) * 0.25) calc(var(--t) * 0.7) calc(var(--t) * 0.7);
+  font-size: var(--t);
+  line-height: 1.3;
+}
+.tafel .slide-text .step-num {
+  left: calc(var(--t) * 0.6);
+  top: calc(var(--t) * -0.9);
+  width: calc(var(--t) * 1.8);
+  height: calc(var(--t) * 1.8);
+  font-size: var(--t);
+}
+.tafel .slide-text .phase { margin: 0 0 calc(var(--t) * 0.5) calc(var(--t) * 2) !important; font-size: calc(var(--t) * 0.65); line-height: 1.2; }
+.tafel .slide-text .sub-steps li { gap: 0.45em; margin-bottom: 0.25em; font-size: var(--t); line-height: 1.25; }
+.tafel .sub-steps .letter { width: 1.7em; height: 1.7em; margin-top: 0.05em; font-size: 0.72em; }
+
+/* Hinweise liegen wie in der normalen Ansicht auf der Zeichnung */
+.tafel .media-notes, .tafel .media-notes.mid {
+  position: relative;
+  inset: auto;
+  z-index: 2;
+  grid-area: 1 / 1;
+  align-self: end;
+  transform: none;
+  max-width: none;
+  margin: 0 calc(var(--t) * 0.5) calc(var(--t) * 1.3);
+  font-size: calc(var(--t) * 0.82);
+}
+.tafel .media-notes.mid { align-self: center; margin-bottom: 0; }   /* Markierungen oben und unten bleiben frei */
+.tafel .media-notes .callout { line-height: 1.28; }
+
+@media (orientation: portrait) {
+  .tafel .pager-page { --t: min(2.5vw, 1.8vh); }
+  .tafel .slides { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr) auto); column-gap: 14px; }
+  .tafel .slide:nth-child(n + 3) { margin-top: 14px; }
 }

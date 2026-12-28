@@ -532,6 +532,7 @@
   });
 
   document.addEventListener("keydown", function (e) {
+    if (document.documentElement.classList.contains("tafel")) return;   // alle Schritte sichtbar
     if (e.key === "ArrowRight") vor();
     if (e.key === "ArrowLeft") zurueck();
   });

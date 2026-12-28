@@ -16,6 +16,7 @@
       'stroke-linecap="round" stroke-linejoin="round">' + inhalt + "</svg>";
   }
   var HAUS = bild('<path d="M4 11l8-7 8 7v8a1.5 1.5 0 0 1-1.5 1.5H15V15H9v5.5H5.5A1.5 1.5 0 0 1 4 19z"/>');
+  var TAFEL = bild('<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M9 4v13M15 4v13M8 21l1.5-4M16 21l-1.5-4"/>');
   var KREUZ = bild('<path d="M6 6l12 12M18 6L6 18"/>');
   var ANSICHTEN = [
     ["auto", "Automatisch", bild('<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/>')],
@@ -32,6 +33,8 @@
         '<h2 id="menue-titel" tabindex="-1" autofocus>IT-Buddy</h2>' +
         '<button type="button" class="menue-zu" aria-label="Menü schließen">' + KREUZ + "</button></div>" +
       '<a class="menue-punkt" href="' + (root || "./") + '"' + (istStart ? ' aria-current="page"' : "") + ">" + HAUS + "Startseite</a>" +
+      '<button type="button" class="menue-punkt" id="menue-tafel" hidden>' + TAFEL +
+        "<span><b></b><small></small></span></button>" +
       '<fieldset class="menue-gruppe"><legend>Darstellung</legend><div class="menue-wahl">' +
         ANSICHTEN.map(function (a) {
           return '<label><input type="radio" name="ansicht" value="' + a[0] + '"><span>' + a[2] + a[1] + "</span></label>";
@@ -49,6 +52,7 @@
   function auf() {
     clearTimeout(zuTimer);
     menue.querySelector('input[value="' + window.GOA_ANSICHT.wahl() + '"]').checked = true;
+    tafelPunkt();
     if (!menue.open) {
       // Beim Öffnen liegt die Leiste schon an ihrem Platz: Der Browser scrollt das fokussierte
       // Element ins Bild und würde sie sonst zusätzlich verschieben. Erst danach nach außen.
@@ -68,6 +72,17 @@
     clearTimeout(zuTimer);
     zuTimer = setTimeout(function () { menue.close(); }, ruhig.matches ? 0 : 260);
   }
+
+  // Tafelansicht (assets/tafel.js), nur wo die Anleitung sie anbietet und der Bildschirm reicht
+  var tafelKnopf = menue.querySelector("#menue-tafel");
+  function tafelPunkt() {
+    var t = window.GOA_TAFEL;
+    tafelKnopf.hidden = !t || !t.moeglich();
+    if (tafelKnopf.hidden) return;
+    tafelKnopf.querySelector("b").textContent = t.an() ? "Schritt für Schritt" : "Tafelansicht";
+    tafelKnopf.querySelector("small").textContent = t.an() ? "Einen Schritt nach dem anderen" : "Alle Schritte nebeneinander";
+  }
+  tafelKnopf.addEventListener("click", function () { window.GOA_TAFEL.setze(!window.GOA_TAFEL.an()); zu(); });
 
   logo.addEventListener("click", function (e) {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;

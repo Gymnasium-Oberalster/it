@@ -17,6 +17,7 @@ z. B. `ipads/koffer1.html`.
 - `assets/style.css` – Design (inkl. Dunkelmodus)
 - `assets/ansicht.js` – Hell/Dunkel/Automatisch, muss im `<head>` vor dem Stylesheet stehen
 - `assets/menue.js` – Seitenleiste, öffnet sich per Tippen auf das Logo
+- `assets/tafel.js` – Tafelansicht (alle Schritte nebeneinander), je Anleitung mit `data-tafel` am `#slides`; Link mit `?tafel`
 - `assets/logo-highfive.js` – animiertes Logo (Startseite und Seitenleiste)
 
 ## Neuen Koffer anlegen
