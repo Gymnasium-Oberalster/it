@@ -11,8 +11,8 @@ Stand: 02.01.2027. Reihenfolge gemeinsam festgelegt, Änderungen jederzeit mögl
       Kachelzahl mit + und −, blättern mit Pfeilen (`assets/tafel.js`).
 - [x] **PDF:** „Drucken“ und „PDF öffnen“ in der Seitenleiste, in allen Anleitungen, mit QR-Code zur
       digitalen Version. Ein A4-Blatt, „LEG-Termine anbieten“ zwei (`werkzeuge/pdfs.py`).
-- [ ] **Kachel-Icons:** wo sinnvoll Farben und Ähnlichkeiten zu den IServ-Modulen, ohne deren
-      Stil zu kopieren. iPad-Koffer mit Rollen.
+- [x] **Kachel-Icons:** Farben und Motive der IServ-Module, in unserem Stil (`assets/icons.js`).
+      iPad-Koffer mit Rollen.
 
 ## 2. iPad-Hilfe „Technische Probleme?“ (für Lehrkräfte)
 

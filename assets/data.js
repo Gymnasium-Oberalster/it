@@ -37,7 +37,7 @@ window.PORTAL = {
     "buchen-koffer-1": {
       title: "Buchen",
       icon: "booking",
-      tone: "blue",
+      tone: "orange",
       href: "https://open.iserv.app/#goa-hh.de/iserv/booking/show/item/7",
       external: true
     },
@@ -92,7 +92,7 @@ window.PORTAL = {
     "anleitung-leg": {
       title: "LEG-Termine anbieten",
       icon: "termine",
-      tone: "orange",
+      tone: "blue",
       href: "anleitungen/elternsprechtage.html"
     },
     "anleitung-laden": {

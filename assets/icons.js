@@ -1,6 +1,8 @@
 /*
  * IT-Portal GOA – Illustrationen (SVG, viewBox 0 0 120 120)
  * Jede Illustration ist eine Funktion, die optional Einstellungen erhält.
+ * Kacheln, die zu einem IServ-Modul gehören, greifen dessen Farben und Motiv auf
+ * (Klassenbuch grün, Elternsprechtage gelb-blau …), aber in unserem Stil mit dunkler Kontur.
  */
 (function () {
   var INK = "#1d2433";
@@ -10,26 +12,40 @@
     return '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">' + inner + "</svg>";
   }
 
+  /* runde Plakette unten rechts, darin ein weißes Zeichen */
+  function badge(x, y, color, path) {
+    return '<circle cx="' + x + '" cy="' + y + '" r="18" fill="' + color + '" ' + S + "/>" +
+      '<path d="' + path + '" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
+
+  /* Griff oder Bein: heller Kern in dunkler Kontur, damit es auch im Dunkelmodus zu sehen ist */
+  function rod(d) {
+    return '<path d="' + d + '" fill="none" stroke="' + INK + '" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="' + d + '" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>';
+  }
+
+  function person(x, y, color, w, r) {
+    return '<path d="M' + (x - w) + " " + (y + r + w + 2) + "v-2a" + w + " " + w + " 0 0 1 " + 2 * w + ' 0v2z" fill="' + color + '" ' + S + "/>" +
+      '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + color + '" ' + S + "/>";
+  }
+
   window.ICONS = {
-    /* Kalender mit Haken – Buchen */
+    /* Kalender mit Haken – Buchen (Gelb wie „Buchungen“ in IServ) */
     booking: function () {
       var cells = "";
-      var cols = [33, 47, 61, 75];
-      var rows = [55, 68, 81];
-      rows.forEach(function (y, r) {
-        cols.forEach(function (x, c) {
+      [54, 67, 80].forEach(function (y, r) {
+        [31, 45, 59, 73].forEach(function (x, c) {
           if (r === 2 && c > 1) return; // Platz für den Haken
           cells += '<rect x="' + x + '" y="' + y + '" width="9" height="8" rx="2" fill="#cbd5e1"/>';
         });
       });
       return svg(
-        '<rect x="22" y="28" width="76" height="70" rx="10" fill="#fff" ' + S + "/>" +
-        '<path d="M22 38a10 10 0 0 1 10-10h56a10 10 0 0 1 10 10v7H22z" fill="#3b82f6" ' + S + "/>" +
-        '<rect x="37" y="19" width="7" height="17" rx="3.5" fill="' + INK + '"/>' +
-        '<rect x="76" y="19" width="7" height="17" rx="3.5" fill="' + INK + '"/>' +
+        '<rect x="20" y="26" width="76" height="74" rx="10" fill="#fff" ' + S + "/>" +
+        '<path d="M20 36a10 10 0 0 1 10-10h56a10 10 0 0 1 10 10v9H20z" fill="#facc15" ' + S + "/>" +
+        '<rect x="35" y="17" width="7" height="17" rx="3.5" fill="' + INK + '"/>' +
+        '<rect x="74" y="17" width="7" height="17" rx="3.5" fill="' + INK + '"/>' +
         cells +
-        '<circle cx="88" cy="88" r="17" fill="#22c55e" ' + S + "/>" +
-        '<path d="M80 88.5l5.5 5.5 11-11.5" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>'
+        badge(90, 88, "#22c55e", "M82 88.5l5.5 5.5 11-11.5")
       );
     },
 
@@ -45,15 +61,14 @@
       );
     },
 
-    /* Klemmbrett mit Warndreieck – Störungsmeldung */
+    /* Leitkegel mit Ausrufezeichen – Störungsmeldung */
     report: function () {
       return svg(
-        '<rect x="22" y="24" width="60" height="78" rx="9" fill="#fff" ' + S + "/>" +
-        '<rect x="38" y="16" width="28" height="15" rx="5" fill="#94a3b8" ' + S + "/>" +
-        '<path d="M34 46h36M34 58h36M34 70h20" stroke="#cbd5e1" stroke-width="5" stroke-linecap="round"/>' +
-        '<path d="M85 60l23 40H62z" fill="#f59e0b" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round"/>' +
-        '<path d="M85 74v12" stroke="' + INK + '" stroke-width="5" stroke-linecap="round"/>' +
-        '<circle cx="85" cy="93.5" r="3" fill="' + INK + '"/>'
+        '<path d="M45 16h14l21 76H24z" fill="#f97316" ' + S + "/>" +
+        '<path d="M39.5 36h25l5 18h-35zM29.3 73h45.4l4 14H25.3z" fill="#fff" ' + S + "/>" +
+        '<rect x="10" y="89" width="84" height="13" rx="5" fill="#f97316" ' + S + "/>" +
+        badge(89, 47, "#ef4444", "M89 37v11") +
+        '<circle cx="89" cy="56" r="2.9" fill="#fff"/>'
       );
     },
 
@@ -69,20 +84,22 @@
       );
     },
 
-    /* Lehrer-iPad mit Funkwellen zu Schüler-iPad – iPads fernsteuern */
+    /* Großes iPad mit Funkwellen, kleines davor – iPads fernsteuern (Farben der Mobilgerätesteuerung) */
     remote: function () {
+      var apps = "";
+      [42, 58].forEach(function (y, r) {
+        [24, 40, 56].forEach(function (x, c) {
+          apps += '<rect x="' + x + '" y="' + y + '" width="11" height="11" rx="3" fill="' + (r === 0 && c === 2 ? "#facc15" : "#fff") + '"/>';
+        });
+      });
       return svg(
-        '<rect x="14" y="26" width="54" height="74" rx="9" fill="' + INK + '"/>' +
-        '<rect x="19" y="32" width="44" height="62" rx="4" fill="#3b82f6"/>' +
-        '<rect x="26" y="42" width="30" height="5" rx="2.5" fill="#fff" opacity=".9"/>' +
-        '<rect x="26" y="53" width="13" height="13" rx="3" fill="#fff"/>' +
-        '<rect x="43" y="53" width="13" height="13" rx="3" fill="#fff"/>' +
-        '<rect x="26" y="70" width="13" height="13" rx="3" fill="#fff"/>' +
-        '<rect x="43" y="70" width="13" height="13" rx="3" fill="#facc15"/>' +
-        '<path d="M74 31a11 11 0 0 1 0 18M82 24a21 21 0 0 1 0 32" fill="none" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round"/>' +
-        '<rect x="78" y="58" width="30" height="42" rx="6" fill="' + INK + '"/>' +
-        '<rect x="82" y="63" width="22" height="32" rx="2.5" fill="#a5b4fc"/>' +
-        '<rect x="86" y="70" width="14" height="14" rx="3" fill="#facc15"/>'
+        '<rect x="10" y="28" width="82" height="60" rx="9" fill="' + INK + '"/>' +
+        '<rect x="16" y="34" width="70" height="48" rx="4" fill="#3b82f6"/>' +
+        apps +
+        '<rect x="70" y="50" width="36" height="52" rx="7" fill="' + INK + '"/>' +
+        '<rect x="75" y="56" width="26" height="40" rx="3" fill="#56bdb6"/>' +
+        '<rect x="82" y="69" width="12" height="12" rx="3" fill="#facc15"/>' +
+        '<path d="M95 40a10 10 0 0 1 8 8M95 30a20 20 0 0 1 17 17" fill="none" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round"/>'
       );
     },
 
@@ -95,31 +112,26 @@
       );
     },
 
-    /* Tabelle mit Download-Pfeil – Fehlzeiten exportieren */
+    /* Klassenbuch mit Download-Pfeil – Fehlzeiten exportieren */
     export: function () {
       return svg(
-        '<rect x="16" y="20" width="70" height="80" rx="9" fill="#fff" ' + S + "/>" +
-        '<path d="M16 40h70M16 60h70M16 80h70M40 20v80" stroke="#cbd5e1" stroke-width="3"/>' +
-        '<path d="M16 29a9 9 0 0 1 9-9h52a9 9 0 0 1 9 9v11H16z" fill="#16a34a" ' + S + "/>" +
-        '<circle cx="86" cy="84" r="19" fill="#22c55e" ' + S + "/>" +
-        '<path d="M86 73v20M78 86l8 8 8-8" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>'
+        '<path d="M24 26a10 10 0 0 1 10-10h50a6 6 0 0 1 6 6v76a6 6 0 0 1-6 6H34a10 10 0 0 1-10-10z" fill="#15803d" ' + S + "/>" +
+        '<path d="M38 16h46a6 6 0 0 1 6 6v62H38z" fill="#4ade80" ' + S + "/>" +
+        '<path d="M36 84h54v11H36a5.5 5.5 0 0 1 0-11z" fill="#fff" ' + S + "/>" +
+        '<circle cx="64" cy="41" r="8.5" fill="' + INK + '"/><path d="M48 68a16 14 0 0 1 32 0z" fill="' + INK + '"/>' +
+        '<path d="M46 95v14l6-5 6 5V95z" fill="#8b5cf6" ' + S + "/>" +
+        badge(90, 88, "#3b82f6", "M90 78v19M82 90l8 8 8-8")
       );
     },
 
-    /* Kalenderblatt mit Uhr – LEG-Termine anbieten */
+    /* Gespräch am Tisch mit Uhr – LEG-Termine anbieten (Motiv der Elternsprechtage) */
     termine: function () {
-      var slots = "";
-      [[30, 54], [52, 54], [74, 54], [30, 72], [52, 72], [30, 90]].forEach(function (p, i) {
-        slots += '<rect x="' + p[0] + '" y="' + p[1] + '" width="16" height="12" rx="3" fill="' + (i === 2 ? "#f59e0b" : "#cbd5e1") + '"/>';
-      });
       return svg(
-        '<rect x="20" y="26" width="80" height="78" rx="10" fill="#fff" ' + S + "/>" +
-        '<path d="M20 36a10 10 0 0 1 10-10h60a10 10 0 0 1 10 10v8H20z" fill="#f59e0b" ' + S + "/>" +
-        '<rect x="36" y="18" width="7" height="16" rx="3.5" fill="' + INK + '"/>' +
-        '<rect x="77" y="18" width="7" height="16" rx="3.5" fill="' + INK + '"/>' +
-        slots +
-        '<circle cx="86" cy="88" r="18" fill="#fff" ' + S + "/>" +
-        '<path d="M86 78v10l7 5" fill="none" stroke="' + INK + '" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'
+        person(60, 26, "#facc15", 18, 10.5) + person(28, 46, "#3b82f6", 15, 9.5) + person(92, 46, "#3b82f6", 15, 9.5) +
+        rod("M34 80l-5 22M60 80v22") +
+        '<rect x="8" y="69" width="104" height="13" rx="6.5" fill="#fff" ' + S + "/>" +
+        '<circle cx="92" cy="93" r="17" fill="#fff" ' + S + "/>" +
+        '<path d="M92 84v9l6.5 4.5" fill="none" stroke="' + INK + '" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>'
       );
     },
 
@@ -133,20 +145,25 @@
       );
     },
 
-    /* Koffer mit Farbmarkierung – iPad-Koffer */
+    /* Koffer mit Rollen und Farbmarkierung – iPad-Koffer */
     "case": function (o) {
       o = o || {};
       var color = o.color || "#3b82f6";
       var label = o.label || "";
+      var wheel = function (x) {
+        return '<circle cx="' + x + '" cy="97" r="9" fill="#94a3b8" ' + S + '/><circle cx="' + x + '" cy="97" r="2.4" fill="' + INK + '"/>';
+      };
+      var lock = function (x) {
+        return '<rect x="' + x + '" y="41" width="11" height="15" rx="3" fill="#94a3b8" stroke="' + INK + '" stroke-width="2.5"/>';
+      };
       return svg(
-        '<path d="M45 33v-8a7 7 0 0 1 7-7h16a7 7 0 0 1 7 7v8" fill="none" stroke="' + INK + '" stroke-width="5"/>' +
-        '<rect x="14" y="32" width="92" height="68" rx="11" fill="#475569" ' + S + "/>" +
-        '<path d="M14 52h92" stroke="' + INK + '" stroke-width="3"/>' +
-        '<rect x="28" y="46" width="12" height="12" rx="3" fill="#cbd5e1" stroke="' + INK + '" stroke-width="2.5"/>' +
-        '<rect x="80" y="46" width="12" height="12" rx="3" fill="#cbd5e1" stroke="' + INK + '" stroke-width="2.5"/>' +
-        '<circle cx="60" cy="77" r="14" fill="' + color + '" ' + S + "/>" +
+        rod("M44 29v-6a7 7 0 0 1 7-7h18a7 7 0 0 1 7 7v6") + wheel(30) + wheel(90) +
+        '<rect x="12" y="30" width="96" height="62" rx="10" fill="#475569" ' + S + "/>" +
+        '<path d="M12 48h96" stroke="' + INK + '" stroke-width="10"/><path d="M13.5 48h93" stroke="#dbe2ea" stroke-width="5"/>' +
+        lock(26) + lock(83) +
+        '<circle cx="60" cy="73" r="14" fill="' + color + '" ' + S + "/>" +
         (label
-          ? '<text x="60" y="82.5" text-anchor="middle" font-size="16" font-weight="800" fill="#fff" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif">' + label + "</text>"
+          ? '<text x="60" y="78.5" text-anchor="middle" font-size="16" font-weight="800" fill="#fff" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif">' + label + "</text>"
           : "")
       );
     }
