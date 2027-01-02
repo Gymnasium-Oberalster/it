@@ -11,8 +11,9 @@
   <meta name="apple-mobile-web-app-title" content="IT-Buddy">
   <script src="../assets/ansicht.js"></script>
   <link rel="stylesheet" href="../assets/style.css">
-  <link rel="stylesheet" href="../assets/probleme.css">
+  <link rel="stylesheet" href="../assets/probleme.css?v=3">
 </head>
+<!-- ?v=… an den Dateien hochzählen, wenn sie sich ändern: So passen sie auch bei vollem Zwischenspeicher zusammen. -->
 <body data-page="probleme" data-root="../">
 
   <main class="wrap">
@@ -21,7 +22,8 @@
       <p class="kicker" id="kicker">Hilfe für iPad-Koffer</p>
       <h1 tabindex="-1">Technische Probleme?</h1>
       <p class="lead" id="lead">Was ist los? Wähle das Problem, das am besten passt.</p>
-      <div class="chips" id="koffer-chip"></div>
+      <div class="chips"><span class="chip">Beta</span></div>
+      <label class="hilfe-geraet" id="geraet"><span>Welcher Koffer oder welche Tasche?</span><select></select></label>
       <a class="back" id="zurueck" href="#" hidden><svg viewBox="0 0 12 20" aria-hidden="true"><path d="M10 2L2 10l8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Alle Probleme</a>
     </div>
 
@@ -34,12 +36,11 @@
     <div class="wrap">IT-Admin-Team · Gymnasium Oberalster · <a href="../">Zur Startseite</a></div>
   </footer>
 
-  <script src="../assets/icons.js"></script>
-  <script src="../assets/data.js"></script>
-  <script src="../assets/koffer.js"></script>
+  <script src="../assets/icons.js?v=3"></script>
+  <script src="../assets/data.js?v=3"></script>
   <script src="../assets/logo-highfive.js"></script>
-  <script src="../assets/probleme-daten.js"></script>
-  <script src="../assets/probleme.js"></script>
+  <script src="../assets/probleme-daten.js?v=3"></script>
+  <script src="../assets/probleme.js?v=3"></script>
   <script src="../assets/menue.js"></script>
 </body>
 </html>

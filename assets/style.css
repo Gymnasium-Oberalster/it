@@ -197,7 +197,7 @@ h1 {
   font-weight: 500;
 }
 
-.chip .dot { width: 10px; height: 10px; border-radius: 50%; }
+.chip .dot { width: 10px; height: 10px; border-radius: 50%; box-shadow: 0 0 0 1px rgba(127, 127, 140, 0.55); }   /* Rand für Weiß und Schwarz */
 
 /* ---------- Abschnitte ---------- */
 
@@ -223,6 +223,16 @@ h1 {
 
 @media (min-width: 700px) {
   .tiles { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 16px; }
+}
+
+/* kleine Kacheln: Koffer und Taschen auf der Startseite */
+.tiles.klein { grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 10px; }
+.tiles.klein .tile { padding: 6px 4px 8px; border-radius: 18px; }
+.tiles.klein .tile-art svg { width: 84%; }
+.tiles.klein .tile-label { font-size: 13px; min-height: 1.2em; }
+@media (min-width: 700px) {
+  .tiles.klein { grid-template-columns: repeat(auto-fill, minmax(85px, 1fr)); gap: 12px; }
+  .tiles.klein .tile-label { font-size: 14px; }
 }
 
 .tile {

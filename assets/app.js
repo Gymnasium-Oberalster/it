@@ -71,11 +71,22 @@
     );
   }
 
+  // Seite eines Koffers oder einer Tasche: Farbe und Ausstattung im Kopf
+  var geraet = (data.geraete || []).filter(function (g) { return g.id === page.koffer; })[0];
+  var chips = document.getElementById("geraet-chips");
+  if (geraet && chips) {
+    chips.innerHTML =
+      '<span class="chip"><span class="dot" style="background:' + esc(geraet.farbe) + '"></span>' +
+      esc(geraet.farbname.charAt(0).toUpperCase() + geraet.farbname.slice(1)) + "</span>" +
+      '<span class="chip">' + geraet.anzahl + " iPads</span>" +
+      (geraet.tastatur ? '<span class="chip">mit Tastatur</span>' : "");
+  }
+
   var html = "";
   (page.sections || []).forEach(function (sec) {
     html += '<section class="section">';
     if (sec.title) html += '<h2 class="section-title">' + esc(sec.title) + "</h2>";
-    html += '<ul class="tiles">' + sec.tiles.map(tile).join("") + "</ul></section>";
+    html += '<ul class="tiles' + (sec.klein ? " klein" : "") + '">' + sec.tiles.map(tile).join("") + "</ul></section>";
   });
 
   if (page.checklist) {

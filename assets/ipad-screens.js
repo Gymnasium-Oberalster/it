@@ -14,6 +14,7 @@
 (function () {
   var root = document.body.getAttribute("data-root") || "";
   var koffer = window.GOA_KOFFER || null;
+  if (koffer && !koffer.home) koffer = null;   // gezeichnet wird ein iPad mit Home-Button
   var farbe = koffer ? koffer.farbe : "#5b6472";
 
   // ---------- Geometrie ----------

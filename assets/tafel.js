@@ -26,7 +26,7 @@
   var an = parameter.has("tafel");
   var kopf = document.querySelector(".pager-head");
   var seite = location.pathname.split("/").pop().replace(/\.html$/, "");
-  var kofferTeil = document.getElementById("koffer-chip") && window.GOA_KOFFER_ID ? "-koffer-" + window.GOA_KOFFER_ID : "";
+  var kofferTeil = document.getElementById("koffer-chip") && window.PORTAL.pdfKoffer.indexOf(window.GOA_KOFFER_ID) >= 0 ? "-koffer-" + window.GOA_KOFFER_ID : "";
   var root = document.body.getAttribute("data-root") || "";
 
   var gezeichnet = !box.getAttribute("data-tafel");

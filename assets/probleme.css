@@ -4,7 +4,27 @@ h1:focus { outline: none; }
 .back[hidden] { display: none; }
 .hero .back { margin-top: 4px; }
 .im-problem .hero { padding-bottom: 10px; }
-.im-problem .chips { display: none; }
+.im-problem .chips, .im-problem .hilfe-geraet { display: none; }
+
+.hilfe-geraet { display: block; max-width: 420px; margin-top: 16px; }
+.hilfe-geraet span { display: block; margin-bottom: 4px; font-size: 15px; font-weight: 600; }
+
+.hilfe-wahl { display: flex; gap: 4px; margin: 0 0 14px; padding: 4px; border-radius: 14px; background: var(--tone-slate); }
+.hilfe-wahl button {
+  flex: 1;
+  min-height: 44px;
+  padding: 4px 2px;
+  border: 0;
+  border-radius: 11px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 14px;
+  white-space: nowrap;
+  font-weight: 600;
+  cursor: pointer;
+}
+.hilfe-wahl button[aria-pressed="true"] { background: var(--surface); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18); }
 
 .hilfe-karte { margin: 0 auto 16px; max-width: 640px; }
 #content > .callout { max-width: 640px; margin-left: auto; margin-right: auto; }
@@ -65,13 +85,13 @@ h1:focus { outline: none; }
 
 .hilfe-feld { display: block; margin-top: 12px; }
 .hilfe-feld span { display: block; margin-bottom: 4px; font-size: 15px; font-weight: 600; }
-.hilfe-feld input, .hilfe-feld select, .hilfe-feld textarea {
+.hilfe-geraet select, .hilfe-feld input, .hilfe-feld select, .hilfe-feld textarea {
   width: 100%;
   min-height: 48px;
   padding: 11px 13px;
   border: 1px solid var(--muted);
   border-radius: 12px;
-  background: var(--bg);
+  background: var(--surface);
   color: var(--text);
   font: inherit;
 }
@@ -106,3 +126,4 @@ h1:focus { outline: none; }
 .hilfe-text button.fertig { background: #1f8a3f; color: #fff; }
 .hilfe-meldung { margin: 10px 0 0 !important; font-weight: 600; }
 .hilfe-meldung:empty { display: none; }
+@media screen { .dunkel .hilfe-wahl button[aria-pressed="true"] { background: #56606f; } }

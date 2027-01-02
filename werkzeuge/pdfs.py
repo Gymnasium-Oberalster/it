@@ -32,8 +32,7 @@ class Still(http.server.SimpleHTTPRequestHandler):
 
 
 def main():
-    block = re.search(r"\n  koffer: \{(.*?)\n  \}", (WURZEL / "assets/data.js").read_text(), re.S)[1]
-    koffer = re.findall(r'^\s*"(\w+)": \{', block, re.M)
+    koffer = re.findall(r'"(\w+)"', re.search(r"pdfKoffer: \[(.*?)\]", (WURZEL / "assets/data.js").read_text())[1])
     fassungen = []               # (Dateiname, Seite, Abfrage)
     for seite in sorted((WURZEL / "anleitungen").glob("*.html")):
         html = seite.read_text()

@@ -38,6 +38,17 @@
     );
   }
 
+  /* Farbpunkt mit Nummer oder Buchstabe; auf hellen Farben dunkle Schrift */
+  function plakette(x, y, color, label) {
+    var c = parseInt(color.slice(1), 16);
+    var hell = 0.299 * (c >> 16) + 0.587 * ((c >> 8) & 255) + 0.114 * (c & 255) > 150;
+    return '<circle cx="' + x + '" cy="' + y + '" r="18.5" fill="' + color + '" ' + S + "/>" +
+      (label
+        ? '<text x="' + x + '" y="' + (y + 7.5) + '" text-anchor="middle" font-size="21" font-weight="800" fill="' + (hell ? INK : "#fff") +
+          '" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif">' + label + "</text>"
+        : "");
+  }
+
   window.ICONS = {
     /* Kalender mit Haken – Buchen (Gelb wie „Buchungen“ in IServ) */
     booking: function () {
@@ -242,10 +253,18 @@
         '<rect x="12" y="30" width="96" height="62" rx="10" fill="#475569" ' + S + "/>" +
         '<path d="M12 48h96" stroke="' + INK + '" stroke-width="10"/><path d="M13.5 48h93" stroke="#dbe2ea" stroke-width="5"/>' +
         lock(26) + lock(83) +
-        '<circle cx="60" cy="73" r="14" fill="' + color + '" ' + S + "/>" +
-        (label
-          ? '<text x="60" y="78.5" text-anchor="middle" font-size="16" font-weight="800" fill="#fff" font-family="-apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif">' + label + "</text>"
-          : "")
+        plakette(60, 71, color, label)
+      );
+    },
+
+    /* Umhängetasche mit Farbmarkierung – iPad-Tasche */
+    bag: function (o) {
+      o = o || {};
+      return svg(
+        rod("M40 40V28a10 10 0 0 1 10-10h20a10 10 0 0 1 10 10v12") +
+        '<rect x="14" y="36" width="92" height="66" rx="12" fill="#475569" ' + S + "/>" +
+        '<path d="M14 48a12 12 0 0 1 12-12h68a12 12 0 0 1 12 12v8q-46 16-92 0z" fill="#64748b" ' + S + "/>" +
+        plakette(60, 78, o.color || "#3b82f6", o.label || "")
       );
     }
   };

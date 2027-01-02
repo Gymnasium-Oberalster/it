@@ -10,7 +10,9 @@
  *
  * Ein Schritt:
  *   titel, punkte       Überschrift und Handgriffe (HTML erlaubt)
- *   bild                "neustart" oder "home": Zeichnung mit markierten Tasten
+ *   bild                Zeichnung mit markierten Tasten: "neustart", "dreimal",
+ *                       ohne Home-Button "neustart-ohne", "dreimal-ohne"
+ *   ohneHome            Felder, die bei iPads ohne Home-Button anders sind (z. B. bild, punkte)
  *   achtung             gelber Hinweis
  *   link                [Text, Ziel] – Ziel relativ zum Portal-Hauptordner, oder #problem
  *   versucht            steht in der Störungsmeldung unter „Bereits versucht“
@@ -33,6 +35,15 @@
         "Erst loslassen, wenn das <strong>Apple-Logo</strong> erscheint. Das dauert etwa 10 Sekunden.",
         "Kurz warten und wieder als <strong>Gast</strong> anmelden."
       ],
+      ohneHome: {
+        bild: "neustart-ohne",
+        punkte: [
+          "Die Lautstärketaste, die <strong>näher an der oberen Taste</strong> liegt, kurz drücken.",
+          "Die <strong>andere Lautstärketaste</strong> kurz drücken.",
+          "Die <strong>obere Taste</strong> gedrückt halten, bis das <strong>Apple-Logo</strong> erscheint.",
+          "Kurz warten und wieder als <strong>Gast</strong> anmelden."
+        ]
+      },
       achtung: VERLUST,
       versucht: "Neustart"
     };
@@ -51,6 +62,27 @@
         titel: "iPad reagiert nicht", icon: "frozen", tone: "blue",
         kurz: "reagiert nicht", satz: "Das iPad reagiert nicht.",
         schritte: [
+          {
+            titel: "Ist VoiceOver an?",
+            bild: "dreimal",
+            punkte: [
+              "Oft steckt die Sprachausgabe <strong>VoiceOver</strong> dahinter. Ist der Ton aus, hört man sie nicht.",
+              "Zu erkennen: Beim Antippen erscheint nur ein <strong>Rahmen</strong>, sonst passiert nichts.",
+              "Den <strong>Home-Button dreimal schnell</strong> drücken und das iPad noch einmal testen.",
+              "Liest das iPad erst jetzt vor, war VoiceOver aus: noch einmal dreimal drücken."
+            ],
+            ohneHome: {
+              bild: "dreimal-ohne",
+              punkte: [
+                "Oft steckt die Sprachausgabe <strong>VoiceOver</strong> dahinter. Ist der Ton aus, hört man sie nicht.",
+                "Zu erkennen: Beim Antippen erscheint nur ein <strong>Rahmen</strong>, sonst passiert nichts.",
+                "Die <strong>obere Taste dreimal schnell</strong> drücken und das iPad noch einmal testen.",
+                "Liest das iPad erst jetzt vor, war VoiceOver aus: noch einmal dreimal drücken."
+              ]
+            },
+            link: ["Rahmen bleibt? VoiceOver anders ausschalten", "#voiceover/2"],
+            versucht: "VoiceOver geprüft"
+          },
           neustart(),
           {
             titel: "iPad aufladen",
@@ -68,13 +100,20 @@
         kurz: "VoiceOver lässt sich nicht ausschalten", satz: "Das iPad liest alles vor (VoiceOver) und lässt sich nicht normal bedienen.",
         schritte: [
           {
-            titel: "Home-Button dreimal drücken",
-            bild: "home",
+            titel: "Taste dreimal drücken",
+            bild: "dreimal",
             punkte: [
               "Die Sprachausgabe <strong>VoiceOver</strong> ist eingeschaltet.",
               "Den <strong>Home-Button dreimal schnell</strong> hintereinander drücken."
             ],
-            versucht: "Home-Button dreimal gedrückt"
+            ohneHome: {
+              bild: "dreimal-ohne",
+              punkte: [
+                "Die Sprachausgabe <strong>VoiceOver</strong> ist eingeschaltet.",
+                "Die <strong>obere Taste dreimal schnell</strong> hintereinander drücken."
+              ]
+            },
+            versucht: "Taste dreimal gedrückt"
           },
           {
             titel: "In den Einstellungen ausschalten",
@@ -213,6 +252,14 @@
               "Steht dort <strong>„Abmelden“</strong>, ist noch jemand angemeldet: erst abmelden.",
               "Erscheint <strong>„Hallo“</strong>, den <strong>Home-Button</strong> drücken."
             ],
+            ohneHome: {
+              punkte: [
+                "Auf dem Sperrbildschirm unten rechts auf <strong>„Gast“</strong> tippen.",
+                "Steht dort <strong>„Abmelden“</strong>, ist noch jemand angemeldet: erst abmelden.",
+                "Erscheint <strong>„Hallo“</strong>, vom <strong>unteren Rand nach oben wischen</strong>."
+              ],
+              link: null
+            },
             link: ["Anleitung mit Bildern", "anleitungen/an-und-abmelden.html"],
             versucht: "Anmeldung als Gast nach Anleitung"
           },
@@ -289,9 +336,15 @@
       }
     },
 
+    /* Wohin mit dem defekten iPad? */
+    weglegen: {
+      Koffer: { html: "iPad aus einem Koffer: in das <strong>Seitenfach des Koffers</strong> legen.", meldung: "Das iPad liegt im Seitenfach des Koffers." },
+      Tasche: { html: "iPad aus einer Tasche: ins <strong>Regal neben die iPad-Tasche</strong> legen.", meldung: "Das iPad liegt im Regal neben der iPad-Tasche." }
+    },
+
     /* Kategorien heißen genau wie im IServ-Formular */
     meldungen: {
-      ipad: { kategorie: "iPad-Koffer", seitenfach: true },
+      ipad: { kategorie: "iPad-Koffer", weglegen: true },
       koffer: { kategorie: "iPad-Koffer" },
       raum: { kategorie: "Netzwerk / WLAN / Spiegeln / Apple TV" }
     },

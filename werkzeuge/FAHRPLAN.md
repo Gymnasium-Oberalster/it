@@ -23,7 +23,12 @@ Stand: 02.01.2027. Reihenfolge gemeinsam festgelegt, Änderungen jederzeit mögl
 - [x] Am Ende fertiger Text für die Störungsmeldung und Hinweis auf das Seitenfach.
 - [x] Vom Admin-Team bestätigt: VoiceOver per dreimal Home-Button, „In Dateien sichern“ und AirDrop
       im Gast-Modus vorhanden, Neustart beendet die Gast-Sitzung.
-- [ ] Seitenfächer beschriften (Admin-Team)
+- [ ] **Beta:** Hilfe noch einmal in Ruhe durchsehen und nachschärfen. Danach `badge` in
+      `assets/data.js` und den Beta-Hinweis in `ipads/probleme.html` entfernen.
+- [x] iPads ohne Home-Button (Koffer 9, Kunst-Tasche, Taschen C bis F): eigene Handgriffe, Zuordnung
+      unter `geraete` in `assets/data.js`.
+- [ ] „An- und Abmelden“ zeigt nur iPads mit Home-Button: Variante ohne Home-Button ergänzen
+- [ ] Seitenfächer der Koffer beschriften (Taschen haben keins: defekte iPads ins Regal daneben)
 
 Geklärt: Beim Sichern fehlt meist Speicherplatz. Die Koffer-iPads verbinden sich selbst mit WLAN-SG,
 das WLAN lässt sich nicht abschalten. Das IServ-Formular lässt sich nicht per Link vorausfüllen
@@ -41,6 +46,11 @@ das WLAN lässt sich nicht abschalten. Das IServ-Formular lässt sich nicht per 
 
 ## 4. Geräteseiten (sobald die Fakten geklärt sind)
 
+- [x] **Koffer und Taschen auf der Startseite:** eigene Seite für jedes Gerät, erzeugt aus der Übersicht
+      (`werkzeuge/geraete.py`).
+- [ ] Buchungslinks für Koffer 2 bis 9 und alle Taschen (`buchung` in `assets/data.js`)
+- [ ] Neue Taschen und überarbeitete Farben übernehmen
+- [ ] „Richtig laden“ für Taschen klären
 - [ ] **iPad-Koffer und Taschen:** Apps auflisten und einordnen; Link zum IServ-Formular für neue
       Apps (App-Name, Fachschaft, Einsatzzweck)
 - [ ] **Drucker:** IServ, PCs, AirPrint (nur Dienstgeräte), USB-Stick. Tipp: Geht AirPrint nicht,

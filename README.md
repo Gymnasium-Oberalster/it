@@ -8,7 +8,8 @@ z. B. `ipads/koffer1.html`.
 ## Aufbau
 
 - `index.html` – Startseite
-- `ipads/koffer1.html` – Seite für iPad-Koffer 1 (QR-Code-Ziel)
+- `ipads/koffer1.html` … `ipads/tasche-f.html` – Seiten der Koffer und Taschen (QR-Code-Ziele), erzeugt von
+  `werkzeuge/geraete.py`
 - `ipads/probleme.html` – Hilfe „Technische Probleme?“, Texte in `assets/probleme-daten.js`, Ablauf in
   `assets/probleme.js`
 - `anleitungen/` – Schritt-für-Schritt-Anleitungen
@@ -28,13 +29,17 @@ z. B. `ipads/koffer1.html`.
 **Nach jeder Änderung an einer Anleitung** `python3 werkzeuge/ausschnitte.py` und
 `python3 werkzeuge/pdfs.py` ausführen, sonst zeigen die PDFs den alten Stand.
 
-## Neuen Koffer anlegen
+## Koffer und Taschen ändern
 
-1. In `assets/data.js` unter `koffer` Farbe und erstes iPad eintragen (wie im toolhub-Tool
-   „Sperrbildschirme für iPads erstellen“), dann eine Seite (z. B. `"ipad-koffer-2"` mit
-   `koffer: "2"`) und ggf. eine Buchen-Ressource ergänzen.
-2. `ipads/koffer1.html` kopieren → `ipads/koffer2.html`, darin `data-page` und Titel anpassen.
-3. `python3 werkzeuge/pdfs.py` ausführen: erzeugt PDFs und QR-Codes auch für den neuen Koffer.
+1. Die Übersicht `Uebersicht-iPad-Koffer-und-Taschen.ods` (Ordner „iPads & Apple TVs“ des Admin-Teams) anpassen:
+   neue Zeile, andere Farbe …
+2. `python3 werkzeuge/geraete.py` ausführen. Das aktualisiert die Geräteliste in `assets/data.js`, die Seiten
+   `ipads/koffer….html` und `ipads/tasche-….html` sowie `werkzeuge/geraete.csv` (ohne Gebäude und Raum, weil
+   das Repo öffentlich ist).
+3. Die Nummer der IServ-Buchung in `assets/data.js` unter `buchung` eintragen.
+4. Hat sich die Farbe von Koffer 1 geändert: `python3 werkzeuge/pdfs.py`.
+
+Aufbau der Seiten: `werkzeuge/geraet-vorlage.html`.
 
 ## Lokal testen
 
