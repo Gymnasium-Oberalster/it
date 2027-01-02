@@ -97,32 +97,35 @@
 }
 
 /* ---------- Drucken: ein Blatt A4 ----------
-   Maße in mm statt vw/vh, weil Browser diese beim Drucken verschieden auslegen. Die Höhe lässt
-   Reserve: Safari druckt etwas größer als angegeben, und nichts soll auf ein zweites Blatt.
-   Kann der Browser das Querformat nicht vorgeben, passt auch das Hochformat (zwei mal zwei).
-   Entscheidend ist die Blattbreite, denn Chrome meldet bei "orientation" das falsche Format. */
+   Alle Maße hängen an der bedruckbaren Breite (cqw = Hundertstel davon), nicht an mm: Jeder
+   Browser druckt in einem eigenen Maßstab, und das iPhone hält eigene, breitere Ränder frei
+   (bedruckbare Fläche dort quer 1 : 0,636 und hoch 1 : 1,41, am Mac 1 : 0,69 und 1 : 1,45).
+   Die Höhe bleibt knapp darunter, damit nichts auf ein zweites Blatt rutscht.
+   Querformat: vier nebeneinander. Gibt der Browser Hochformat vor: zwei mal zwei. Entscheidend
+   ist die Breite, denn Chrome meldet bei "orientation" das falsche Format. */
 @page { size: A4 landscape; margin: 9mm; }
 
 @media print {
   :root { container-type: inline-size; }
   :root, :root body { background: #fff; overflow: visible; }
   :root * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  :root .pager-page { --t: 4mm; width: 100%; height: 174mm; overflow: hidden; padding: 0 0.5mm; }
-  :root .pager-head { margin-top: 0; padding: 0 0 3mm; }
-  :root .pager-head .kicker { display: block; }
-  :root .pager-head h1 { font-size: 7mm; }
-  :root .pager-head .logo img { width: 10mm; height: 10mm; }
+  :root .pager-page { --t: 1.4cqw; width: 100%; height: 60cqw; overflow: hidden; padding: 0 0.2cqw; }
+  :root .pager-head { margin-top: 0; padding: 0 0 calc(var(--t) * 0.75); gap: var(--t); }
+  :root .pager-head .kicker { display: block; font-size: calc(var(--t) * 0.85); }
+  :root .pager-head h1 { font-size: calc(var(--t) * 1.75); }
+  :root .pager-head .logo img { width: calc(var(--t) * 2.6); height: calc(var(--t) * 2.6); }
+  :root .pager-head .chip { gap: 0.5em; min-height: 0; padding: 0.4em 0.9em; font-size: var(--t); }
+  :root .pager-head .chip .dot { width: 0.7em; height: 0.7em; }
   :root .tafel-zurueck { display: none; }
-  :root .slides { gap: 0 3mm; padding: 0; }
-  :root .slide-card { border: 0.3mm solid #c9ccd3; border-radius: 4mm; box-shadow: none; }
+  :root .slides { gap: 0 calc(var(--t) * 0.75); padding: 0; }
+  :root .slide-card { border: 1px solid #c9ccd3; border-radius: var(--t); box-shadow: none; }
   :root .slide-media .illu { background: #f2f4f8; }
-  :root .slide-text { box-shadow: 0 -0.3mm 0 #c9ccd3; }
-  :root .media-notes .callout { box-shadow: 0 0 0 0.3mm rgba(0, 0, 0, 0.12); }
-}
-@media print {
-  @container (max-width: 230mm) {
-    :root .pager-page { --t: 4.4mm; height: 252mm; }
-    :root .slides { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr) auto); column-gap: 4mm; }
-    :root .slide:nth-child(n + 3) { margin-top: 4mm; }
+  :root .slide-text { box-shadow: 0 -1px 0 #c9ccd3; }
+  :root .media-notes .callout { padding: 0.6em 0.8em; border-left-width: 0.33em; border-radius: 1em; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.12); }
+
+  @container (max-width: 210mm) {
+    :root .pager-page { --t: 2.25cqw; height: 133cqw; }
+    :root .slides { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr) auto); column-gap: var(--t); }
+    :root .slide:nth-child(n + 3) { margin-top: var(--t); }
   }
 }
