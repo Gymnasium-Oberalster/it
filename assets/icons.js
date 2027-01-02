@@ -29,6 +29,15 @@
       '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + color + '" ' + S + "/>";
   }
 
+  /* iPad mit Home-Button, Bildschirm von (28|20) bis (92|94) */
+  function tablet(farbe, inhalt) {
+    return svg(
+      '<rect x="22" y="12" width="76" height="96" rx="11" fill="' + INK + '"/>' +
+      '<rect x="28" y="20" width="64" height="76" rx="3" fill="' + farbe + '"/>' +
+      '<circle cx="60" cy="102" r="3" fill="#94a3b8"/>' + inhalt
+    );
+  }
+
   window.ICONS = {
     /* Kalender mit Haken – Buchen (Gelb wie „Buchungen“ in IServ) */
     booking: function () {
@@ -143,6 +152,78 @@
         '<rect x="23" y="45" width="48" height="32" rx="5" fill="#22c55e"/>' +
         '<path d="M62 22L40 64h16l-6 34 28-44H62l8-32z" fill="#facc15" ' + S + "/>"
       );
+    },
+
+    /* ---------- Technische Probleme? ---------- */
+
+    /* Schneeflocke auf dem iPad – eingefroren */
+    frozen: function () {
+      var arm = "";
+      for (var w = 0; w < 360; w += 60) arm += '<path d="M60 60V36M53 41l7 6 7-6" transform="rotate(' + w + ' 60 60)"/>';
+      return tablet("#bfe3ff", '<g fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">' + arm + "</g>");
+    },
+
+    /* iPad mit Sprechblase – VoiceOver */
+    voice: function () {
+      return svg(
+        '<rect x="14" y="20" width="60" height="84" rx="9" fill="' + INK + '"/><rect x="20" y="27" width="48" height="66" rx="3" fill="#a78bfa"/>' +
+        '<circle cx="44" cy="98.5" r="2.5" fill="#94a3b8"/>' +
+        '<path d="M56 26h42a10 10 0 0 1 10 10v24a10 10 0 0 1-10 10H70L56 82V70a10 10 0 0 1-10-10V36a10 10 0 0 1 10-10z" fill="#fff" ' + S + "/>" +
+        '<path d="M60 44v8M69 37v22M78 42v12M87 35v26M96 44v8" stroke="#7c3aed" stroke-width="5" stroke-linecap="round"/>'
+      );
+    },
+
+    /* Ordner mit Pfeil nach oben – Ergebnisse sichern */
+    save: function () {
+      return svg(
+        '<path d="M14 34a8 8 0 0 1 8-8h22l10 11h42a8 8 0 0 1 8 8v8H14z" fill="#f59e0b" ' + S + "/>" +
+        '<rect x="28" y="33" width="58" height="40" rx="4" fill="#fff" ' + S + "/>" +
+        '<path d="M14 50h90v42a8 8 0 0 1-8 8H22a8 8 0 0 1-8-8z" fill="#facc15" ' + S + "/>" +
+        badge(90, 88, "#22c55e", "M90 97V79M82 86l8-8 8 8")
+      );
+    },
+
+    /* randvoller Speicher */
+    full: function () {
+      return svg(
+        '<path d="M22 30v58c0 8 15 14 34 14s34-6 34-14V30z" fill="#f97316" ' + S + "/>" +
+        '<path d="M22 50c0 8 15 14 34 14s34-6 34-14M22 69c0 8 15 14 34 14s34-6 34-14" fill="none" ' + S + "/>" +
+        '<ellipse cx="56" cy="30" rx="34" ry="13" fill="#fdba74" ' + S + "/>" +
+        badge(90, 86, "#ef4444", "M90 76v11") + '<circle cx="90" cy="95" r="2.9" fill="#fff"/>'
+      );
+    },
+
+    /* Funkwellen mit Kreuz – kein Internet */
+    wifi: function () {
+      var w = "M16 50a62 62 0 0 1 88 0M31 66a41 41 0 0 1 58 0M46 81a20 20 0 0 1 28 0";
+      return svg(
+        '<path d="' + w + '" fill="none" stroke="' + INK + '" stroke-width="15" stroke-linecap="round"/>' +
+        '<path d="' + w + '" fill="none" stroke="#3b82f6" stroke-width="9" stroke-linecap="round"/>' +
+        '<circle cx="60" cy="96" r="7.5" fill="#3b82f6" ' + S + "/>" +
+        badge(92, 88, "#ef4444", "M85 81l14 14M99 81L85 95")
+      );
+    },
+
+    /* App-Symbole mit Lücke – App fehlt */
+    app: function () {
+      return svg(
+        '<rect x="18" y="18" width="38" height="38" rx="10" fill="#3b82f6" ' + S + "/>" +
+        '<rect x="64" y="18" width="38" height="38" rx="10" fill="#facc15" ' + S + "/>" +
+        '<rect x="18" y="64" width="38" height="38" rx="10" fill="#22c55e" ' + S + "/>" +
+        '<rect x="64" y="64" width="38" height="38" rx="10" fill="#fff" stroke="' + INK + '" stroke-width="3" stroke-dasharray="7 5.5"/>' +
+        '<path d="M77.5 78a5.5 5.5 0 1 1 7.6 5.1c-1.400.6-2.1 1.6-2.1 3v1" fill="none" stroke="#ef4444" stroke-width="4" stroke-linecap="round"/>' +
+        '<circle cx="83" cy="93.5" r="2.5" fill="#ef4444"/>'
+      );
+    },
+
+    /* iPad mit Sprung im Glas */
+    cracked: function () {
+      return tablet("#e2e8f0", '<path d="M84 23L66 44l7 9-17 12 4 13-13 19M66 44L46 39 35 48M56 65l-20 4M73 53l12 7M60 78l16 8" fill="none" stroke="' + INK + '" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>');
+    },
+
+    /* Drei Punkte auf dem iPad – anderes Problem */
+    other: function () {
+      return tablet("#fff", '<circle cx="42" cy="60" r="6" fill="#3b82f6"/><circle cx="60" cy="60" r="6" fill="#f59e0b"/><circle cx="78" cy="60" r="6" fill="#ef4444"/>');
     },
 
     /* Koffer mit Rollen und Farbmarkierung – iPad-Koffer */

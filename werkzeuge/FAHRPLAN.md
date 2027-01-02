@@ -16,15 +16,19 @@ Stand: 02.01.2027. Reihenfolge gemeinsam festgelegt, Änderungen jederzeit mögl
 
 ## 2. iPad-Hilfe „Technische Probleme?“ (für Lehrkräfte)
 
-- [ ] Problem als Kachel wählen, Lösungsschritte, dann „Hat geholfen“ oder „Hilft nicht“.
-- [ ] Oben: iPad reagiert nicht (eingefroren), iPad redet (VoiceOver), Ergebnisse sichern.
-- [ ] Danach: WLAN, Anmeldung, App fehlt, Display gesprungen, anderes Problem.
-- [ ] Standardweg: aus- und wieder einschalten; sonst Störungsmeldung schreiben und iPad ins
-      Seitenfach des Koffers legen.
+- [x] Problem als Kachel wählen, Lösungsschritte, dann „Hat geholfen“ oder „Hilft nicht“
+      (`ipads/probleme.html`, Texte in `assets/probleme-daten.js`).
+- [x] Oben: iPad reagiert nicht, iPad redet (VoiceOver), Ergebnisse sichern, Speicher voll.
+- [x] Danach: kein Internet, Anmeldung, App fehlt, Display gesprungen, anderes Problem.
+- [x] Am Ende fertiger Text für die Störungsmeldung und Hinweis auf das Seitenfach.
+- [x] Vom Admin-Team bestätigt: VoiceOver per dreimal Home-Button, „In Dateien sichern“ und AirDrop
+      im Gast-Modus vorhanden, Neustart beendet die Gast-Sitzung.
 - [ ] Seitenfächer beschriften (Admin-Team)
 
-Offen: Was geht beim Sichern meist schief? Dürfen Lehrkräfte das WLAN neu verbinden?
-Welche Angaben braucht die Störungsmeldung?
+Geklärt: Beim Sichern fehlt meist Speicherplatz. Die Koffer-iPads verbinden sich selbst mit WLAN-SG,
+das WLAN lässt sich nicht abschalten. Das IServ-Formular lässt sich nicht per Link vorausfüllen
+(getestet 02.01.2027), deshalb Texte zum Kopieren. Wird die Kategorie erst nach dem Einfügen gewählt,
+überschreibt IServ den Titel.
 
 ## 3. IServ-Anleitungen
 

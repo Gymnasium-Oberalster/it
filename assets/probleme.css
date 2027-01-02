@@ -1,0 +1,108 @@
+/* IT-Buddy GOA – Hilfe „Technische Probleme?“ (ipads/probleme.html) */
+
+h1:focus { outline: none; }
+.back[hidden] { display: none; }
+.hero .back { margin-top: 4px; }
+.im-problem .hero { padding-bottom: 10px; }
+.im-problem .chips { display: none; }
+
+.hilfe-karte { margin: 0 auto 16px; max-width: 640px; }
+#content > .callout { max-width: 640px; margin-left: auto; margin-right: auto; }
+.hilfe-karte h2 { margin: 0 0 10px; font-size: 22px; line-height: 1.2; letter-spacing: -0.01em; }
+.hilfe-karte p { margin: 0 0 12px; }
+.hilfe-karte .callout { margin: 0 0 14px; }
+.hilfe-karte .callout p { margin: 0; }
+.hilfe-karte.mitte { text-align: center; }
+.hilfe-logo svg { display: block; width: 112px; height: 112px; margin: 6px auto 14px; border-radius: 23%; }
+
+.hilfe-punkte { list-style: none; counter-reset: punkt; margin: 0; padding: 0; }
+.hilfe-punkte li { counter-increment: punkt; display: flex; gap: 10px; margin-bottom: 10px; }
+.hilfe-punkte li::before {
+  content: counter(punkt);
+  flex: none;
+  width: 24px; height: 24px;
+  border-radius: 50%;
+  background: var(--ok-line);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+.hilfe-punkte li > span { min-width: 0; }
+
+.hilfe-bild { background: var(--tone-slate); border-radius: 16px; padding: 8px; margin-bottom: 14px; }
+.hilfe-bild svg { display: block; height: 150px; margin: 0 auto; }
+@media (min-width: 600px) {
+  .hilfe-mit-bild { display: flex; gap: 18px; align-items: center; }
+  .hilfe-bild { flex: none; width: 190px; margin: 0; }
+  .hilfe-bild svg { height: 190px; }
+}
+
+.hilfe-link { margin: 12px 0 0 !important; }
+.hilfe-link a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+
+.hilfe-knoepfe { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.hilfe-knopf {
+  flex: 1 1 130px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 6px 14px;
+  border-radius: 16px;
+  background: var(--tone-slate);
+  color: var(--text);
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+}
+.hilfe-knopf.gut { background: #1f8a3f; color: #fff; }
+.hilfe-knopf.haupt { background: #2563eb; color: #fff; }
+.hilfe-knopf:active { transform: scale(0.98); }
+.hilfe-knopf:focus-visible, .hilfe-text button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+.hilfe-feld { display: block; margin-top: 12px; }
+.hilfe-feld span { display: block; margin-bottom: 4px; font-size: 15px; font-weight: 600; }
+.hilfe-feld input, .hilfe-feld select, .hilfe-feld textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 13px;
+  border: 1px solid var(--muted);
+  border-radius: 12px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+.hilfe-feld textarea { display: block; resize: vertical; }
+
+.hilfe-text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding: 10px 10px 12px 14px;
+  border-radius: 14px;
+  background: var(--tone-slate);
+}
+.hilfe-text b { font-size: 14px; color: var(--muted); }
+.hilfe-text p { flex: 0 0 100%; margin: 4px 0 0; font-size: 15px; white-space: pre-line; overflow-wrap: anywhere; }
+.hilfe-text button {
+  flex: none;
+  min-width: 92px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--accent);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.hilfe-text button.fertig { background: #1f8a3f; color: #fff; }
+.hilfe-meldung { margin: 10px 0 0 !important; font-weight: 600; }
+.hilfe-meldung:empty { display: none; }

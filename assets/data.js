@@ -45,8 +45,8 @@ window.PORTAL = {
       title: "Technische Probleme?",
       icon: "help",
       tone: "red",
-      disabled: true,
-      badge: "Bald"
+      href: "ipads/probleme.html",   // Inhalte: assets/probleme-daten.js
+      perKoffer: true
     },
     "fernsteuern": {
       title: "iPads fernsteuern",
