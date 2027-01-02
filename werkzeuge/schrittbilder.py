@@ -16,7 +16,10 @@ Die JSON-Datei beschreibt die Anleitung:
                "unten": [hoehe, zeile, ab],             Bild nach unten auf hoehe verlängern: ab y=ab
                                                         in den leeren Hintergrund auslaufen lassen,
                                                         dessen Farben aus Bildzeile zeile stammen
-               "fokus": [x0, y0, x1, y1]}               Ausschnitt, auf den gezoomt wird
+               "fokus": [x0, y0, x1, y1],               Ausschnitt, auf den gezoomt wird
+               "tafel": true}                           nur für Tafelansicht und Druck: mehrere
+                                                        Teilschritte auf einem Bild
+                                                        -> werkzeuge/tafelbilder/
       }
     }
 Alle Angaben in Pixeln des Quellbilds. Die Bilder werden nicht verkleinert, damit alle
@@ -36,6 +39,7 @@ VIOLETT = (139, 92, 246)  # passt zur violetten Hinweiskarte (callout folgt)
 
 REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ZIEL = os.path.join(REPO, "assets", "img", "anleitungen")
+TAFEL = os.path.join(REPO, "werkzeuge", "tafelbilder")   # Vorlage für ausschnitte.py
 
 
 def rahmen(d, box, farbe):
@@ -81,7 +85,7 @@ def main():
                 rahmen(d, box, farbe)
         im = Image.alpha_composite(im.convert("RGBA"), ov).convert("RGB")
         x0, y0, x1, y1 = s["fokus"]
-        ziel = os.path.join(ZIEL, f"{cfg['praefix']}-{n}.jpg")
+        ziel = os.path.join(TAFEL if s.get("tafel") else ZIEL, f"{cfg['praefix']}-{n}.jpg")
         im.save(ziel, quality=78, optimize=True, progressive=True)
         info[n] = f'width="{im.width}" height="{im.height}" data-focus="{x0} {y0} {x1 - x0} {y1 - y0}"'
     for n, a in info.items():

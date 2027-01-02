@@ -1,5 +1,6 @@
 # Quelldateien der Anleitungen (nicht veröffentlichen)
 *.pdf
+!pdf/*.pdf
 # lokale Tools / System
 .claude/
 .DS_Store

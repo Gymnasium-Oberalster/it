@@ -963,7 +963,8 @@ a.tile:focus-visible {
 }
 .menue-punkt svg { flex: none; width: 24px; color: var(--accent); }
 .menue-punkt[hidden] { display: none; }
-button.menue-punkt { width: 100%; min-height: 62px; margin-top: 8px; border: 0; font: inherit; text-align: left; cursor: pointer; }
+button.menue-punkt, #menue-pdf { min-height: 62px; margin-top: 8px; }
+button.menue-punkt { width: 100%; border: 0; font: inherit; text-align: left; cursor: pointer; }
 .menue-punkt b, .menue-punkt small { display: block; line-height: 1.3; }
 .menue-punkt b { font-weight: 600; }
 .menue-punkt small { color: var(--muted); font-size: 14px; font-weight: 400; }
@@ -995,7 +996,7 @@ button.menue-punkt { width: 100%; min-height: 62px; margin-top: 8px; border: 0; 
   .menue, .menue-flaeche { transition: none; }
 }
 
-.tafel-zurueck { display: none; }   /* nur in der Tafelansicht, siehe tafel.css */
+.tafel-zurueck, .tafel-leiste, .druck-qr { display: none; }   /* nur Tafelansicht bzw. Druck, siehe tafel.css */
 
 /* Drucken: Anleitungen mit Tafelansicht druckt tafel.css als ein A4-Blatt */
 @media print { .menue { display: none; } }

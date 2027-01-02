@@ -7,10 +7,10 @@ Stand: 02.01.2027. Reihenfolge gemeinsam festgelegt, Änderungen jederzeit mögl
 - [x] **Logo und Name:** IT-Buddy, „it“ als Paar mit gelbem i-Punkt (`assets/favicon.svg`).
 - [x] **Seitenleiste:** öffnet sich per Tippen auf das Logo rechts oben. Startseite,
       Hell/Dunkel/Automatisch, Tafelansicht und Drucken.
-- [x] **Tafelansicht:** alle Schritte auf einmal, über die Seitenleiste, in allen Anleitungen
-      (`assets/tafel.js`).
-- [x] **PDF:** „Drucken oder als PDF“ in der Seitenleiste, in allen Anleitungen. Ein A4-Blatt,
-      „LEG-Termine anbieten“ drei (`assets/tafel.css`).
+- [x] **Tafelansicht:** mehrere Schritte auf einmal, über die Seitenleiste, in allen Anleitungen;
+      Kachelzahl mit + und −, blättern mit Pfeilen (`assets/tafel.js`).
+- [x] **PDF:** „Drucken“ und „PDF öffnen“ in der Seitenleiste, in allen Anleitungen, mit QR-Code zur
+      digitalen Version. Ein A4-Blatt, „LEG-Termine anbieten“ zwei (`werkzeuge/pdfs.py`).
 - [ ] **Kachel-Icons:** wo sinnvoll Farben und Ähnlichkeiten zu den IServ-Modulen, ohne deren
       Stil zu kopieren. iPad-Koffer mit Rollen.
 

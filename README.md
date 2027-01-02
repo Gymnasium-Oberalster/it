@@ -17,10 +17,14 @@ z. B. `ipads/koffer1.html`.
 - `assets/style.css` – Design (inkl. Dunkelmodus)
 - `assets/ansicht.js` – Hell/Dunkel/Automatisch, muss im `<head>` vor dem Stylesheet stehen
 - `assets/menue.js` – Seitenleiste, öffnet sich per Tippen auf das Logo
-- `assets/tafel.js`, `assets/tafel.css` – Tafelansicht (alle Schritte auf einmal, Link mit `?tafel`) und
-  Druck auf A4; je Anleitung mit `data-tafel` am `#slides` und dem Link auf `tafel.css` im `<head>`.
-  Screenshot-Anleitungen brauchen dafür Ausschnitte: `python3 werkzeuge/ausschnitte.py`
+- `assets/tafel.js`, `assets/tafel.css` – Tafelansicht und Druck auf A4. Link mit `?tafel`, oder mit
+  fester Kachelzahl `?tafel=4`; in der Ansicht + und −, Pfeiltasten zum Blättern
+- `assets/tafel-bilder.js` – erzeugt von `werkzeuge/ausschnitte.py`, nicht von Hand ändern
 - `assets/logo-highfive.js` – animiertes Logo (Startseite und Seitenleiste)
+- `pdf/` – fertige PDFs und QR-Codes, erzeugt von `werkzeuge/pdfs.py` (Mac mit Google Chrome)
+
+**Nach jeder Änderung an einer Anleitung** `python3 werkzeuge/ausschnitte.py` und
+`python3 werkzeuge/pdfs.py` ausführen, sonst zeigen die PDFs den alten Stand.
 
 ## Neuen Koffer anlegen
 
@@ -28,6 +32,7 @@ z. B. `ipads/koffer1.html`.
    „Sperrbildschirme für iPads erstellen“), dann eine Seite (z. B. `"ipad-koffer-2"` mit
    `koffer: "2"`) und ggf. eine Buchen-Ressource ergänzen.
 2. `ipads/koffer1.html` kopieren → `ipads/koffer2.html`, darin `data-page` und Titel anpassen.
+3. `python3 werkzeuge/pdfs.py` ausführen: erzeugt PDFs und QR-Codes auch für den neuen Koffer.
 
 ## Lokal testen
 

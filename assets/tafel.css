@@ -4,16 +4,21 @@
  * Eingebunden mit <link id="tafel-css" media="print">, gilt also von sich aus nur beim Drucken.
  * assets/tafel.js stellt für die Tafelansicht auf media="all" um.
  *
- * --t ist die Schriftgröße und richtet sich nach Bildschirm bzw. Blatt. Zeichnung und Text
+ * --t ist die Schriftgröße und richtet sich nach Bildschirm (tafel.js) bzw. Blatt. Zeichnung und Text
  * liegen in gemeinsamen Zeilen (subgrid), damit alle iPads gleich groß sind und die Texte auf
  * einer Höhe beginnen. ":root" vorweg, damit die Regeln die aus style.css übertreffen.
  */
 
-:root .pager-page { --t: min(1.45vw, 2.6vh); }
 :root .pager-head { max-width: none; align-items: center; }
 :root .pager-head .chips { margin: 0; }
-:root .pager-head h1 { font-size: max(26px, calc(var(--t) * 1.35)); }
+:root .pager-head h1 { font-size: 26px; white-space: nowrap; }
 :root .pager-nav { display: none; }
+:root .tafel-leiste { display: flex; flex: none; gap: 10px; }
+:root .tafel-gruppe { display: flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); font-size: 15px; font-weight: 600; }
+:root .tafel-gruppe[hidden] { display: none; }
+:root .tafel-gruppe span { min-width: 1.4em; text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+:root .tafel-gruppe button { width: 42px; height: 40px; padding: 0 0 2px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 22px; line-height: 1; cursor: pointer; }
+:root .tafel-gruppe button:disabled { color: var(--muted); opacity: 0.4; cursor: default; }
 :root .tafel-zurueck {
   display: block;
   flex: none;
@@ -26,6 +31,7 @@
   font: inherit;
   font-size: 15px;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -94,54 +100,50 @@
 :root .media-notes.mid { align-self: center; margin-bottom: 0; }   /* Markierungen oben und unten bleiben frei */
 :root .media-notes .callout { line-height: 1.28; }
 
-@media screen and (orientation: portrait) {
-  :root .pager-page { --t: min(2.5vw, 1.8vh); }
-  :root .slides { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr) auto); column-gap: 14px; }
-  :root .slide:nth-child(n + 3) { margin-top: 14px; }
+/* Bildschirm: Zeilen und Anteile setzt tafel.js, 48 gemeinsame Spalten (5 Karten = 3 + 2) */
+@media screen {
+  :root .slides, :root .bogen {
+    --t: var(--tafel-t, 16px);
+    display: grid;
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: repeat(48, minmax(0, 1fr));
+    grid-template-rows: repeat(var(--zeilen, 1), minmax(0, 1fr) auto);
+    gap: 0 12px;
+    overflow: hidden;
+    padding: 0 max(var(--gutter), env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
+  }
+  :root .slide, :root .karte { grid-column: span var(--anteil, 12); margin-bottom: 12px; }
+  :root .karte.weg, :root .slide.weg { display: none; }
+  :root .slide .media-notes { max-width: 27em; justify-self: center; }
+  :root .blatt, :root .karten { display: contents; }
+  :root .blatt .pager-head { display: none; }
 }
 
 /* ---------- Bogen der Screenshot-Anleitungen (tafel.js) ----------
-   Jede Karte: Ausschnitt in festem Seitenverhältnis, darunter der Text. Bild und Text liegen
-   in gemeinsamen Zeilen (subgrid). Auf dem Bildschirm laufen die Blätter ineinander über. */
+   Jede Karte: oben der Ausschnitt, darunter der Text, in gemeinsamen Zeilen (subgrid). */
 :root.mit-bogen .slides { display: none; }
-:root .bogen { --t: clamp(13px, min(1.2vw, 2.1vh), 30px); --spalten: 3; --breite: calc(var(--t) * 82); }
-:root .bogen.acht { --t: clamp(13px, min(1.05vw, 1.9vh), 28px); --spalten: 4; --breite: calc(var(--t) * 94); }
 :root .blatt-nr { flex: none; color: var(--muted); font-size: calc(var(--t) * 0.9); }
-:root .bogen, :root .karten {
-  display: grid;
-  grid-template-columns: repeat(var(--spalten), minmax(0, 1fr));
-  gap: 0 calc(var(--t) * 0.9);
-  margin: 0;
-  list-style: none;
-}
-@media screen {
-  :root .blatt, :root .karten { display: contents; }
-  :root .blatt .pager-head { display: none; }
-  /* --breite: bis zu acht Karten passen so ohne Scrollen */
-  :root .bogen {
-    flex: 1;
-    min-height: 0;
-    align-content: start;
-    overflow-y: auto;
-    padding: 0 max(var(--gutter), env(safe-area-inset-right), (100% - var(--breite)) / 2) env(safe-area-inset-bottom) max(var(--gutter), env(safe-area-inset-left), (100% - var(--breite)) / 2);
-  }
-}
+:root .karten { margin: 0; padding: 0; list-style: none; }
 :root .karte {
   display: grid;
   grid-row: span 2;
   grid-template-rows: subgrid;
+  grid-template-columns: minmax(0, 1fr);
   overflow: hidden;
-  margin-bottom: calc(var(--t) * 0.9);
   border-radius: var(--t);
   background: var(--surface);
   box-shadow: var(--shadow);
 }
-:root .karte-bild { position: relative; aspect-ratio: var(--verh); background: #f2f2f2; }
-:root .karte-bild img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: contain; }
+:root .karte-bild { position: relative; min-height: 0; overflow: hidden; background: #f2f2f2; }
+:root .karte-bild svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+:root .karte-buchstabe circle { fill: #22c55e; stroke: #fff; }
+:root .karte-buchstabe text { fill: #fff; font-weight: 700; }
 :root .karte-bild .media-notes, :root .karte-bild .media-notes.top {
   position: absolute;
   inset: auto calc(var(--t) * 0.5) calc(var(--t) * 1.1);
-  margin: 0;
+  max-width: calc(var(--t) * 27);
+  margin: 0 auto;
   font-size: calc(var(--t) * 0.82);
 }
 :root .karte-bild .media-notes.top { inset: calc(var(--t) * 0.5) calc(var(--t) * 0.5) auto; }
@@ -153,10 +155,6 @@
 :root .karte-text .sub { margin-top: 0.3em !important; font-size: calc(var(--t) * 0.88); }
 :root .karte-text .sub-steps { margin: 0; }
 :root .karte-text .sub-steps li { gap: 0.45em; margin-bottom: 0.2em; font-size: var(--t); line-height: 1.25; }
-
-@media screen and (orientation: portrait) {
-  :root .bogen, :root .bogen.acht { --t: clamp(14px, 2.1vw, 28px); --spalten: 2; }
-}
 
 /* ---------- Drucken: ein Blatt A4 ----------
    Alle Maße hängen an der bedruckbaren Breite (cqw = Hundertstel davon), nicht an mm: Jeder
@@ -178,7 +176,8 @@
   :root .pager-head .logo img { width: calc(var(--t) * 2.6); height: calc(var(--t) * 2.6); }
   :root .pager-head .chip { gap: 0.5em; min-height: 0; padding: 0.4em 0.9em; font-size: var(--t); }
   :root .pager-head .chip .dot { width: 0.7em; height: 0.7em; }
-  :root .tafel-zurueck { display: none; }
+  :root .tafel-zurueck, :root .tafel-leiste { display: none; }
+  :root .druck-qr { display: block; flex: none; width: 5.4cqw; height: 5.4cqw; }
   :root .slides { gap: 0 calc(var(--t) * 0.75); padding: 0; }
   :root .slide-card { border: 1px solid #c9ccd3; border-radius: var(--t); box-shadow: none; }
   :root .slide-media .illu { background: #f2f4f8; }
@@ -191,23 +190,37 @@
     :root .slide:nth-child(n + 3) { margin-top: var(--t); }
   }
 
-  /* Bogen der Screenshot-Anleitungen: jedes .blatt ist eine Seite. Quer drei Spalten (ab sieben
-     Karten vier), hoch zwei (ab sieben Karten drei). */
-  :root.mit-bogen .pager-page { --t: 1.35cqw; display: block; height: auto; overflow: visible; }
+  /* Bogen der Screenshot-Anleitungen: jedes .blatt ist eine Seite, die Karten füllen sie ganz.
+     Zeilen und Anteile (--quer, --hoch) setzt tafel.js. */
+  :root.mit-bogen .pager-page { display: block; height: auto; overflow: visible; }
   :root.mit-bogen .pager { display: block; }
   :root.mit-bogen .pager > .pager-head { display: none; }
-  :root .bogen { --t: 1.2cqw; display: block; }
-  :root .bogen.acht { --t: 1.15cqw; }
-  :root .blatt { display: block; height: 61.5cqw; overflow: hidden; break-inside: avoid; }
+  :root .bogen { --t: 1.35cqw; display: block; }
+  :root .blatt { display: flex; flex-direction: column; height: 61.5cqw; overflow: hidden; break-inside: avoid; }
   :root .blatt + .blatt { break-before: page; }
-  :root .karten { padding: 0; }
-  :root .bogen:not(.acht) .blatt { padding: 0 4cqw; }
-  :root .karte { border: 1px solid #c9ccd3; box-shadow: none; }
+  :root .karten {
+    display: grid;
+    flex: 1;
+    min-height: 0;
+    grid-template-columns: repeat(48, minmax(0, 1fr));
+    grid-template-rows: repeat(var(--zeilen-quer), minmax(0, 1fr) auto);
+    gap: 0 calc(var(--t) * 0.7);
+    margin-bottom: calc(var(--t) * -0.7);
+  }
+  :root .karten.acht { --t: 1.2cqw; }
+  :root .karte { grid-column: span var(--quer); margin-bottom: calc(var(--t) * 0.7); border: 1px solid #c9ccd3; box-shadow: none; }
+
+  /* fertiges PDF (?pdf): Ränder und Maßstab sind bekannt, das Blatt wird ganz genutzt */
+  :root.pdf .blatt, :root.pdf:not(.mit-bogen) .pager-page { height: 68.8cqw; }
+  :root.pdf:not(.mit-bogen) .pager-page { --t: 1.52cqw; }
+  :root.pdf .bogen { --t: 1.5cqw; }
 
   @container (max-width: 210mm) {
-    :root .bogen { --t: 1.9cqw; --spalten: 2; }
-    :root .bogen.acht { --t: 1.55cqw; --spalten: 3; }
-    :root .blatt { height: 133cqw; }
-    :root .bogen:not(.acht) .blatt { padding: 0 2cqw; }
+    :root .bogen { --t: 2.1cqw; }
+    :root .blatt { height: 136cqw; }
+    :root .karten { grid-template-rows: repeat(var(--zeilen-hoch), minmax(0, 1fr) auto); }
+    :root .karten.acht { --t: 1.75cqw; }
+    :root .karte { grid-column: span var(--hoch); }
+    :root .druck-qr { width: 8.2cqw; height: 8.2cqw; }
   }
 }

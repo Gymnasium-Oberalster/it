@@ -188,21 +188,34 @@ python3 -I werkzeuge/schrittbilder.py werkzeuge/schrittbilder/elternsprechtage.j
 - Das Werkzeug gibt `width`, `height` und `data-focus` fürs `<img>` aus.
 - Die Bilder werden nicht verkleinert (JPEG-Qualität 78).
 
-## Tafelansicht und Druck
+## Tafelansicht, Druck und PDF
 
-Beides entsteht von selbst aus der Anleitung (`assets/tafel.js`): eine Karte je Bild, bei
-Bildfolgen je Teilschritt, bis zu acht Karten auf einem A4-Blatt. Nötig sind nur:
+Alles entsteht von selbst aus der Anleitung (`assets/tafel.js`): bis zu acht Karten auf einem
+A4-Blatt, in der Tafelansicht so viele, wie mit + und − eingestellt sind. Nötig sind:
 
 - `data-tafel="4:3"` am `#slides` (Breite:Höhe der Ausschnitte, passend zu den meisten Fokussen;
-  bisher 4:3, 3:2 und 16:9), der Link auf `tafel.css` und das Skript `tafel.js` vor `menue.js`.
-- Die Ausschnitte. **Nach jeder Änderung an Bildern oder `data-focus` neu erzeugen:**
+  bisher 4:3, 3:2 und 16:9), der Link auf `tafel.css` und vor `menue.js` die Skripte
+  `tafel-bilder.js` und `tafel.js`.
+- **Teilschritte nur trennen, wenn sie nicht auf ein Bild passen.** Liegen die Markierungen
+  mehrerer Teilschritte auf derselben Ansicht, ein gemeinsames Bild mit allen Markierungen
+  anlegen: in `schrittbilder/<name>.json` ein Eintrag mit `"tafel": true` (landet in
+  `werkzeuge/tafelbilder/`). Dann am `<img>` des ersten dieser Teilschritte:
+  - `data-tafel-teile="a b"` und `data-tafel-bild="leg-6ab"`
+  - `data-tafel-buchstaben="a x y b x y"`: linke obere Ecke der Markierungen in Pixeln
+- Verdeckt eine Hinweiskarte eine Markierung: `data-tafel-hinweis="oben"`, `data-tafel-oben="200"`
+  (leerer Streifen über dem Bild, in Pixeln) oder mit `data-tafel-focus="x y b h"` einen anderen
+  Ausschnitt nur für Tafel und Druck.
+- **Nach jeder Änderung an Text, Bildern oder Fokus neu erzeugen**, sonst sind die PDFs veraltet:
 
 ```bash
 python3 werkzeuge/ausschnitte.py
 ```
 
-- Verdeckt eine Hinweiskarte auf der Karte eine Markierung, am Bild mit
-  `data-tafel-focus="x y b h"` einen anderen Ausschnitt nur für Tafel und Druck angeben.
+```bash
+python3 werkzeuge/pdfs.py
+```
+
+`pdfs.py` schreibt auch die QR-Codes (`pdf/qr/`). Danach die PDFs ansehen.
 
 ## Prüfen, bevor es online geht
 
