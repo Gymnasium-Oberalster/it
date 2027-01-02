@@ -83,7 +83,7 @@
     tafelKnopf.hidden = !t || !t.moeglich();
     if (tafelKnopf.hidden) return;
     tafelKnopf.querySelector("b").textContent = t.an() ? "Schritt für Schritt" : "Tafelansicht";
-    tafelKnopf.querySelector("small").textContent = t.an() ? "Einen Schritt nach dem anderen" : "Alle Schritte nebeneinander";
+    tafelKnopf.querySelector("small").textContent = t.an() ? "Einen Schritt nach dem anderen" : "Alle Schritte auf einmal";
   }
   tafelKnopf.addEventListener("click", function () { window.GOA_TAFEL.setze(!window.GOA_TAFEL.an()); zu(); });
 
@@ -91,7 +91,10 @@
   // sonst fragt Safari nach; die Leiste selbst wird nicht mitgedruckt.
   var druckKnopf = menue.querySelector("#menue-druck");
   druckKnopf.hidden = !window.GOA_TAFEL;
-  druckKnopf.addEventListener("click", function () { zu(); window.print(); });
+  if (window.GOA_TAFEL && window.GOA_TAFEL.blaetter > 1) {
+    druckKnopf.querySelector("small").textContent = "Alle Schritte auf " + window.GOA_TAFEL.blaetter + " A4-Seiten";
+  }
+  druckKnopf.addEventListener("click", function () { zu(); window.GOA_TAFEL.drucken(); });
 
   logo.addEventListener("click", function (e) {
     if (e.metaKey || e.ctrlKey || e.shiftKey) return;

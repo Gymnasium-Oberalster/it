@@ -40,7 +40,7 @@ Vorlage: `anleitungen/elternsprechtage.html` kopieren. Wichtig sind:
 ```html
 <body class="pager-page" data-root="../">
 <div class="slides" id="slides" tabindex="0" aria-label="Schritte der Anleitung"
-     data-zoom-wechsel data-fokus-ganz>
+     data-zoom-wechsel data-fokus-ganz data-tafel="4:3">
   <section class="slide" id="schritt-1" aria-label="Schritt 1 von 9">
     <div class="slide-card">
       <div class="slide-media shot">
@@ -188,6 +188,22 @@ python3 -I werkzeuge/schrittbilder.py werkzeuge/schrittbilder/elternsprechtage.j
 - Das Werkzeug gibt `width`, `height` und `data-focus` fürs `<img>` aus.
 - Die Bilder werden nicht verkleinert (JPEG-Qualität 78).
 
+## Tafelansicht und Druck
+
+Beides entsteht von selbst aus der Anleitung (`assets/tafel.js`): eine Karte je Bild, bei
+Bildfolgen je Teilschritt, bis zu acht Karten auf einem A4-Blatt. Nötig sind nur:
+
+- `data-tafel="4:3"` am `#slides` (Breite:Höhe der Ausschnitte, passend zu den meisten Fokussen;
+  bisher 4:3, 3:2 und 16:9), der Link auf `tafel.css` und das Skript `tafel.js` vor `menue.js`.
+- Die Ausschnitte. **Nach jeder Änderung an Bildern oder `data-focus` neu erzeugen:**
+
+```bash
+python3 werkzeuge/ausschnitte.py
+```
+
+- Verdeckt eine Hinweiskarte auf der Karte eine Markierung, am Bild mit
+  `data-tafel-focus="x y b h"` einen anderen Ausschnitt nur für Tafel und Druck angeben.
+
 ## Prüfen, bevor es online geht
 
 - Lokal: `python3 -m http.server 8765`. Danach iPhone mini (375 × 629) und iPad (834 × 1194)
@@ -196,6 +212,9 @@ python3 -I werkzeuge/schrittbilder.py werkzeuge/schrittbilder/elternsprechtage.j
 - Speicher: Safari auf dem iPhone bricht bei zu vielen großen Bildern ab. `pager.js` hält nur
   das aktuelle Bild und seine Nachbarn in der Darstellung (Klasse `fern` für alle anderen).
   Entpackt braucht ein Bild Breite × Höhe × 4 Byte; einzelne Bilder unter etwa 35 MB halten.
+- Tafelansicht (`?tafel`) im iPad- und Beamer-Format und der Druck hoch und quer: Ist jede Karte
+  vollständig, nichts unten abgeschnitten, keine Markierung verdeckt? Safari auf dem iPhone druckt
+  mit breiteren Rändern als der Mac.
 - Keine Konsolenfehler, alle Bilder geladen. Der lokale Server bricht bei vielen
   gleichzeitigen Anfragen manchmal ab; dann einfach neu laden.
 - Fokus: Sind alle Markierungen ganz zu sehen? Nichts verdeckt? Kein Springen beim Wechsel?
